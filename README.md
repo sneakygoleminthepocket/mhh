@@ -26,3 +26,17 @@ Push a tagged commit `week-01 … week-14` with a `CHECKPOINTS.md` entry; tag mi
 `python run_all.py --seed $(cat data/seed.txt)` must reproduce every number in your report from a clean clone.
 
 Declare any AI-tool use in this README. Full rules, rubric (Appendix B), and the red **CRITICAL** items are in the brief.
+
+## AI Tool Usage Declaration
+
+In accordance with course academic integrity policies, the use of AI assistance in this project is declared as follows:
+
+| Tool | Version / Model | Scope & Purpose of Use | Extent of Contribution |
+| :--- | :--- | :--- | :--- |
+| **GitHub Copilot** | Latest | Code completion, boilerplate generation, and syntax suggestions in `m1_logic/` – `m4_dynamics/`. | Code scaffolding only; all logic and constraint models were written and verified manually. |
+| **ChatGPT / Claude / Gemini** | GPT-4o / Claude 3.5 Sonnet / Gemini Pro | Brainstorming formulations, debugging edge cases, explaining ILP/Automata error traces, and proofreading documentation/LaTeX reports. | Explanatory and editorial support; no direct unverified copy-pasting of core algorithms. |
+
+### Verification & Academic Integrity Statement
+- **Independent Verification:** All generated code, mathematical models, and report sections were thoroughly audited, tested, and validated by the team members.
+- **Reproducibility:** AI tools were not used to fabricate experimental outputs. Every numerical figure in the report is fully reproducible via `python run_all.py --seed $(cat data/seed.txt)`.
+- **Full Accountability:** The team takes complete responsibility for the correctness, structure, and integrity of all committed files.
