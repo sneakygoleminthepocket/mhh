@@ -1,6 +1,6 @@
 # Predicates 
 
-Let $I$ be the set of invigilators, $S$ be the set of exam sessions, $C$ be the set of campuses and $Z^{+}$ be the set of positive integers.
+Let $I$ be the set of invigilators, $S$ be the set of exam sessions, $C$ be the set of campuses and $N$ be the set of natural numbers.
 
 
 
@@ -27,7 +27,7 @@ Let $I$ be the set of invigilators, $S$ be the set of exam sessions, $C$ be the 
 - $\forall i \in I, \forall j \in S \; (\text{Busy} (i, j) \rightarrow \neg \text{Assign} (i, j))$
 
 
-3. Capacity rule: Any exam session $j$ must have exactly its own required number of invigilators (its capacity), no more no less. Let $\text{cap} (x): S \rightarrow Z^{+}$ be a function that returns the capacity of an exam session $x$ and $\text{num} (x): S \rightarrow Z^{+}$ be a function that returns the number of invigilators assigned to the exam session $x$. $\text{num} (j) \mathrel{:=} |\{i \in I:  \text{Assign} (i, j)   \}|$ (cardinality of the set containing invigilators $i$ for which $\text{Assign} (i, j)$ holds for a fixed, specific exam session $j \in S$)
+3. Capacity rule: Any exam session $j$ must have exactly its own required number of invigilators (its capacity), no more no less. Let $\text{cap} (x): S \rightarrow N$ be a function that returns the invigilator capacity of an exam session $x$ and $\text{num} (x): S \rightarrow N$ be a function that returns the number of invigilators assigned to the exam session $x$. $\text{num} (j) \mathrel{:=} |\{i \in I:  \text{Assign} (i, j)   \}|$ (cardinality of the set containing invigilators $i$ for which $\text{Assign} (i, j)$ holds for a fixed, specific exam session $j \in S$)
 
 - $\forall j \in S \; (\text{num} (j) = \text{cap(j)})$
 
