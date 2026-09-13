@@ -1,0 +1,225 @@
+import os
+import json
+import random
+from random import randint
+from collections import defaultdict
+from itertools import combinations
+import pandas as pd
+from z3 import Solver, Bool, Or, Not, sat, unsat
+
+
+def checkSAT(shifts, invigilators, busy_list, overlaps):
+    solver = Solver()
+    n = len(invigilators)
+
+    # 1. Initialize a[i][j]
+    a = {}
+    for i in invigilators:
+        a[i] = {}
+        for s in shifts:
+            a[i][s["id"]] = Bool(f"Assign({i}, {s['id']}")
+
+    print("=======================")
+    print(f"Boolean: {a}")
+
+    # 2. Check Availability (not busy)
+    for i, shift_id in busy_list:
+        if i in a and shift_id in a[i]:
+            label = Bool(f"busy_{i}_{shift_id}")
+            solver.assert_and_track(Not(a[i][shift_id]), label)
+
+    # 3. Check Overlap (Không xếp trùng ca giao nhau)
+    for s1, s2 in overlaps:
+        for i in invigilators:
+            if s1 in a[i] and s2 in a[i]:
+                label = Bool(f"overlap_{i}_{s1}_{s2}")
+                solver.assert_and_track(Or(Not(a[i][s1]), Not(a[i][s2])), label)
+
+    # 4. Check Capacity
+    for s in shifts:
+        shift_id = s["id"]
+        k = s["capacity"]
+        shift_vars = [a[i][shift_id] for i in invigilators]
+
+        # special: k = 0  => auto SAT
+        if k == 0:
+            for i in invigilators:
+                label = Bool(f"capacity_zero_{shift_id}_{i}")
+                solver.assert_and_track(Not(a[i][shift_id]), label)
+            continue
+
+        # At-least-k (Cần ít nhất k người => không thể có n - k + 1 người busy)
+        if k <= n:
+            for idx, combination in enumerate(combinations(shift_vars, n - k + 1)):
+                label = Bool(f"capacity_min_{shift_id}_{idx}")
+                solver.assert_and_track(Or(*combination), label)
+        else:
+            # k > n: Số lượng yêu cầu vượt quá tổng số cán bộ hiện có -> Chắc chắn UNSAT
+            label = Bool(f"capacity_impossible_{shift_id}")
+            solver.assert_and_track(Bool(f"never_satisfy_{shift_id}"), label)
+
+        # At-most-k (Nhiều nhất k người)
+        if k < n:
+            for idx, combination in enumerate(combinations(shift_vars, k + 1)):
+                label = Bool(f"capacity_max_{shift_id}_{idx}")
+                solver.assert_and_track(Or(*[Not(v) for v in combination]), label)
+
+    # 5. Phân nhánh báo cáo kết quả
+    # print(f"Solver: {solver}")
+    status = solver.check()
+    print(f"Status: {status}")
+
+    if status == sat:
+        model = solver.model()
+        model = {
+            s["id"]: [i for i in invigilators if bool(model.eval(a[i][s["id"]]))]
+            for s in shifts
+        }
+        return "SAT", model
+
+    elif status == unsat:
+        core = solver.unsat_core()
+        minimal_core = [str(label) for label in core]
+        return "UNSAT", minimal_core
+
+    return "UNKNOWN", []
+
+
+def load_processing(csv_path: str):
+    df = pd.read_csv(csv_path)
+    df.columns = [str(c).strip().lower() for c in df.columns]
+
+    cols = df.columns.tolist()
+    col_date = next((c for c in cols if any(k in c for k in ["date"])), None)
+    col_shift = next((c for c in cols if any(k in c for k in ["shift_id", "session id"])), None)
+    col_invig = next((c for c in cols if any(k in c for k in ["invigilator_id", "invigilator id"])), None)
+    col_role = next((c for c in cols if any(k in c for k in ["roles"])), None)
+    col_start = next((c for c in cols if any(k in c for k in ["start time"])), None)
+
+    if not col_shift or not col_invig:
+        raise ValueError(f"Cannot find column: {cols}")
+
+    shift_capacities = defaultdict(int)
+    shift_times = defaultdict(lambda: ("",""))  #Có dạng tuple: mặc định là (" ", " ")
+    invigilator_set = set()
+
+    for index, row in df.iterrows():
+        shift_id = str(row[col_shift]).strip()
+        invigilator_id = str(row[col_invig]).strip()
+        role = str(row[col_role]).strip() if col_role else "CBCT"   #nếu có role thì thì append role đó vào, còn không thì mặc định là CBCT
+
+        print(f"shift_id: {shift_id}")
+        print(f"invigilator_id: {invigilator_id}")
+        print(f"role: {role}")
+        print("==========================")
+
+        # Skip null value / NaN
+        if not shift_id or not invigilator_id or shift_id.lower() == "nan" or invigilator_id.lower() == "nan":
+            continue
+
+        # Only accept role là CBCT (bỏ Thư ký, Trưởng HĐ)
+        if not role.endswith("CBCT"):
+            continue
+
+        shift_capacities[shift_id] += 1 
+        invigilator_set.add(invigilator_id)
+
+        if shift_id not in shift_times:
+            date_val = str(row[col_date]).strip().split(" ")[0] if col_date else ""
+            time_val = str(row[col_start]).strip() if col_start else ""
+            shift_times[shift_id] = (date_val, time_val)
+
+    print(f"Shifts capacity: {dict(shift_capacities)}")
+    print(f"Shift times: {dict(shift_times)}")
+
+    shifts = [{
+                "id": shift_id, 
+                "capacity": cap, 
+                "start time": shift_times.get(shift_id)[1]
+                } for shift_id, cap in shift_capacities.items()]
+    invigs = sorted(list(invigilator_set))
+
+    # print(f"Shift list: {shifts}")
+    # print(f"invigilator list: {invigs}")
+    return shifts, invigs
+
+def overlap(shifts):
+    # Xác định các ca thi trùng thời gian (Overlap)
+    overlaps = []
+    for s1, s2 in combinations(shifts, 2):
+        id1, id2 = s1["id"], s2["id"]
+        t1, t2 = s1.get("start time"), s2.get("start time")
+        if t1 and t2 and t1 == t2 and t1 != "":
+            overlaps.append((id1, id2))
+    return overlaps
+
+def get_busy_list(invigilators, shifts, rng):
+    busy_list = []
+    shift_ids = sorted([s["id"] for s in shifts if s["capacity"] >= 1])
+    print(f"shift IDs: {shift_ids}")
+
+    for i in sorted(invigilators):
+        k = rng.randint(0, len(shift_ids))
+        chosen_busy = rng.sample(shifts, k)
+        # print(f"Chosen busy: {chosen_busy}")
+        for s in chosen_busy:
+            busy_list.append((i, s["id"]))
+    return busy_list
+
+
+def main():
+    # 1. Read data/seed.txt
+    seed_path = "data/seed.txt"
+    if not os.path.exists(seed_path):
+        raise FileNotFoundError(f"Cannot find {seed_path}!")
+
+    with open(seed_path, "r", encoding="utf-8") as f:
+        seed = int(f.read().strip())
+
+    rng = random.Random(seed)
+
+    # 2. Read Toy Instance
+    csv_file = "data/processed_toy_instance.csv"
+    if not os.path.exists(csv_file):
+        csv_file = "data/processed_toy_instance_2.csv"
+
+    shifts, invigs = load_processing(csv_file)
+    print(f"shifts: {shifts}")
+    print(f"invigs: {invigs}")
+
+    overlaps = overlap(shifts)
+
+    busy_list = get_busy_list(invigs, shifts, rng)
+    print(f"Busy: {busy_list}")
+
+    print(f"[*] Instance loaded: {len(shifts)} shifts, {len(invigs)} invigilators, {len(overlaps)} overlaps.")
+
+    # 3.SAT Case
+    status_sat, model_res = checkSAT(shifts, invigs, [], overlaps)
+    print(f"Test 1 (SAT Check): {status_sat}")
+
+    status_unsat, core_res = checkSAT(shifts, invigs,busy_list, overlaps)
+    print(f"Test 2 (UNSAT Check): {status_unsat}")
+
+    # 5. Xuất kết quả máy đọc được ra file m1_logic/sat_result.json
+    out_payload = {
+        "seed": seed,
+        "sat_case": {
+            "status": status_sat,
+            "model": model_res
+        },
+        "unsat_case": {
+            "status": status_unsat,
+            "minimal_core": core_res
+        }
+    }
+
+    output_path = "m1_logic/sat_result.json"
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(out_payload, f, indent=2, ensure_ascii=False)
+
+    print(f"Save results at: {output_path}")
+
+
+if __name__ == "__main__":
+    main()
