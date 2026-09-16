@@ -9,3 +9,14 @@
     - Lê Huỳnh Thuận: Solve the SAT case and provide a model.
     - Nguyễn Minh Hoàng: Solve the UNSAT case and provide a minimal UNSAT core.
     - Trần Đức Vinh: Translate each clause in CNF form into (in)equalities.
+
+## 2026-09-16 (week-02)
+- Attendance: All present.
+- Decisions: Keep reviewing and adjusting code, updating to match emerging requirements from assignment forum.
+- Task split for the coming week (who does what across all four modules):
+
+    - Lê Xuân Hoàng Bách: Review and improve core code for module 1.
+    - Nguyễn Ngọc Minh Hoàng: Review and improve core code for module 1.
+    - Lê Huỳnh Thuận: Review and improve core code for module 1.
+    - Nguyễn Minh Hoàng: Review and improve core code for module 1.
+    - Trần Đức Vinh: Encode LP linear constraints in Python.
