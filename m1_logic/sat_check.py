@@ -5,12 +5,34 @@ from random import randint
 from collections import defaultdict
 from itertools import combinations
 import pandas as pd
-from z3 import Solver, Bool, Or, Not, sat, unsat
+from z3 import Solver, Bool, BoolVal, Or, Not, sat, unsat
 
+#see now we need tracked_constraints 
+#workflow is simple : try to remove rule? -> still broken -> yes delete rules/constraints or no if still usable
+def minimize_core(core, tracked_constraints):
+    labels = [str(label) for label in core]
+
+    for label in labels.copy():
+        trial = []
+        for current_label in labels:
+            if current_label != label:
+                trial.append(current_label)
+
+        test_solver = Solver()
+
+        for current_label in trial:
+            test_solver.add(tracked_constraints[current_label])
+        if test_solver.check() == unsat:
+            labels = trial
+    return labels
 
 def checkSAT(shifts, invigilators, busy_list, overlaps):
     solver = Solver()
     n = len(invigilators)
+    tracked_constraints = {} 
+    #store label -> actual z3 constraint so we can test core constraints later  
+    # constraint would mean in general context -> a condition that can be satisfied   
+    
 
     # 1. Initialize a[i][j]
     a = {}
@@ -26,14 +48,19 @@ def checkSAT(shifts, invigilators, busy_list, overlaps):
     for i, shift_id in busy_list:
         if i in a and shift_id in a[i]:
             label = Bool(f"busy_{i}_{shift_id}")
-            solver.assert_and_track(Not(a[i][shift_id]), label)
+            constraint = Not(a[i][shift_id]) #actual logic constraints btw , basically busy -> assignment gotta be false
 
+            tracked_constraints[str(label)] = constraint #save label → constraint in dictionary
+            solver.assert_and_track(constraint, label) #enforce the formula and let z3 report this label in an unsat core
     # 3. Check Overlap (Không xếp trùng ca giao nhau)
     for s1, s2 in overlaps:
         for i in invigilators:
             if s1 in a[i] and s2 in a[i]:
                 label = Bool(f"overlap_{i}_{s1}_{s2}")
-                solver.assert_and_track(Or(Not(a[i][s1]), Not(a[i][s2])), label)
+                constraint = Or(Not(a[i][s1]), Not(a[i][s2])) #constraint for overlap 
+
+                tracked_constraints[str(label)] = constraint
+                solver.assert_and_track(constraint, label)
 
     # 4. Check Capacity
     for s in shifts:
@@ -45,24 +72,35 @@ def checkSAT(shifts, invigilators, busy_list, overlaps):
         if k == 0:
             for i in invigilators:
                 label = Bool(f"capacity_zero_{shift_id}_{i}")
-                solver.assert_and_track(Not(a[i][shift_id]), label)
+                constraint = Not(a[i][shift_id])
+
+                tracked_constraints[str(label)] = constraint
+                solver.assert_and_track(constraint, label)
             continue
 
         # At-least-k (Cần ít nhất k người => không thể có n - k + 1 người busy)
         if k <= n:
             for idx, combination in enumerate(combinations(shift_vars, n - k + 1)):
                 label = Bool(f"capacity_min_{shift_id}_{idx}")
-                solver.assert_and_track(Or(*combination), label)
+                constraint = Or(*combination)
+
+                tracked_constraints[str(label)] = constraint
+                solver.assert_and_track(constraint, label)
         else:
             # k > n: Số lượng yêu cầu vượt quá tổng số cán bộ hiện có -> Chắc chắn UNSAT
             label = Bool(f"capacity_impossible_{shift_id}")
-            solver.assert_and_track(Bool(f"never_satisfy_{shift_id}"), label)
+            constraint = BoolVal(False) #this can never happen forcing unsat
+            tracked_constraints[str(label)] = constraint #only converting the label to a python string and stores the mapping from that label to the actual z3 constraint
+            solver.assert_and_track(constraint, label)
 
         # At-most-k (Nhiều nhất k người)
         if k < n:
             for idx, combination in enumerate(combinations(shift_vars, k + 1)):
                 label = Bool(f"capacity_max_{shift_id}_{idx}")
-                solver.assert_and_track(Or(*[Not(v) for v in combination]), label)
+                constraint = Or(*[Not(v) for v in combination])
+
+                tracked_constraints[str(label)] = constraint
+                solver.assert_and_track(constraint, label)
 
     # 5. Phân nhánh báo cáo kết quả
     # print(f"Solver: {solver}")
@@ -79,7 +117,7 @@ def checkSAT(shifts, invigilators, busy_list, overlaps):
 
     elif status == unsat:
         core = solver.unsat_core()
-        minimal_core = [str(label) for label in core]
+        minimal_core = minimize_core(core, tracked_constraints) #now we have the minimize core       
         return "UNSAT", minimal_core
 
     return "UNKNOWN", []
@@ -118,16 +156,27 @@ def load_processing(csv_path: str):
             continue
 
         # Only accept role là CBCT (bỏ Thư ký, Trưởng HĐ)
+        # but also we should make sure the shift does not disappear when there are no CBCT rows so like shift gotta be atleast 0
+        shift_capacities[shift_id] += 0
+
+        if shift_id not in shift_times:
+            if col_date:
+                date_val = str(row[col_date]).strip()
+                date_val = date_val.split(" ")[0]
+            else:
+                date_val = ""
+            if col_start:
+                time_val = str(row[col_start]).strip()
+            else:
+                time_val = ""
+            shift_times[shift_id] = (date_val, time_val)
+
+
         if not role.endswith("CBCT"):
             continue
 
         shift_capacities[shift_id] += 1 
         invigilator_set.add(invigilator_id)
-
-        if shift_id not in shift_times:
-            date_val = str(row[col_date]).strip().split(" ")[0] if col_date else ""
-            time_val = str(row[col_start]).strip() if col_start else ""
-            shift_times[shift_id] = (date_val, time_val)
 
     print(f"Shifts capacity: {dict(shift_capacities)}")
     print(f"Shift times: {dict(shift_times)}")
