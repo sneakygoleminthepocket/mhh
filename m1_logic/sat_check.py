@@ -1,11 +1,15 @@
 import os
 import json
+
+import pandas as pd
+import numpy as np
 import random
 from random import randint
 from collections import defaultdict
+from typing import List, Tuple, Union
+
+
 from itertools import combinations
-import pandas as pd
-import numpy as np
 from z3 import Solver, Bool, BoolVal, Or, Not, sat, unsat
 
 
@@ -168,12 +172,40 @@ def checkSAT(shifts, invigilators, busy_list, overlaps):
     return "UNKNOWN", []
 
 
-def load_processing(csv_path: str, ssid: list = None):
-    df = pd.read_csv(csv_path)
-    if ssid:
-        df = df[df['Session ID'].isin(ssid)]
+def create_toy_instance(df_preprocessed, session_config, seed, output_path=None):
+    if df_preprocessed is None or df_preprocessed.empty:
+        raise ValueError("Input data does not exist!")
+
+    cols = df_preprocessed.columns.tolist()
+    col_shift = next((c for c in cols if str(c).strip().lower() in ["session id"]), None)
+
+    if not col_shift:
+        raise ValueError(f"Cannot fine shift column: {cols}")
+
+    sample_df = []
+    for ssid, count in session_config:
+        # mask = df_preprocessed[col_shift].astype(str).str.strip() == str(ssid).strip()
+        if ssid:
+            sub_df = df_preprocessed[df_preprocessed[col_shift] == str(ssid)]   # Extract a sub df containing only rows that has Session ID (ssid) from df_preprocessed
         
-        
+        n_samples = min(count, len(sub_df)) #In case: if count = 4 but df of this Session ID has only 3 rows -> take n_samples = 3
+        if len(sub_df) < count:
+            print(f"Warn: shift {ssid} only has {len(sub_df)} rows (require: {count}).")
+            
+        if n_samples > 0:
+            sampled_sub = sub_df.sample(n=n_samples, random_state=seed)
+            sample_df.append(sampled_sub)
+
+    toy_df = pd.concat(sample_df, ignore_index=True) if sample_df else pd.DataFrame(columns=df_preprocessed.columns)
+
+    if output_path:
+        toy_df.to_csv(output_path, index=False)
+        print(f"Export toy_instance file: {output_path}")
+
+    return toy_df
+
+def load_processing(df):
+    # df = pd.read_csv(csv_path)
     
     df.columns = [str(c).strip().lower() for c in df.columns]
 
@@ -278,11 +310,21 @@ def main():
     random_generator = random.Random(seed)
 
     # 2. Read Toy Instance
-    csv_file = data_preprocess() 
-    if not os.path.exists(csv_file):
-        csv_file = "data/processed_toy_instance_2.csv"
+    preprocessed_csv_file = data_preprocess() 
+    if not os.path.exists(preprocessed_csv_file):
+        preprocessed_csv_file = "data/processed_toy_instance_2.csv"
 
-    shifts, invigs = load_processing(csv_file, ['20260602_2', '20260602_3', '20260602_5'])
+    session_config = [('20260529_1', 4), ('20260528_3', 5), ('20260601_2', 5)]
+    csv_file = pd.read_csv(preprocessed_csv_file)
+    # 4. Gọi hàm tạo Toy Instance
+    toy_instance_df = create_toy_instance(
+        df_preprocessed= csv_file,
+        session_config=session_config,
+        seed=seed,
+        output_path="data/toy_instance.csv"
+    )
+
+    shifts, invigs = load_processing(toy_instance_df)
     print(f"shifts: {shifts}")
     print(f"invigs: {invigs}")
 
