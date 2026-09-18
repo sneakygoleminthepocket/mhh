@@ -1,8 +1,8 @@
-# Logic-to-LP Bridge
+# Logic to LP Bridge
 
 Let $I$ be the set of invigilators and $S$ the set of exam sessions. For each $i\in I$ and $j\in S$, let $x_{ij}\in\{0,1\}$, where $x_{ij}=1$ if and only if $\text{Assign}(i,j)$ is true. Let $k_j=\text{cap}(j)$ and $n=|I|$. The values $b_{ij}$ and $o_{jk}$ are fixed binary parameters representing $\text{Busy}(i,j)$ and $\text{Overlap}(j,k)$.
 
-# Clause-to-linear rule
+# Clause to linear rule
 
 A positive assignment literal maps to $x_{ij}$; a negated assignment literal maps to $1-x_{ij}$. Therefore, every disjunctive clause $\ell_1\lor\cdots\lor\ell_m$ maps to
 
