@@ -16,8 +16,6 @@ def data_preprocess():
     data = data.drop(columns=['Ca thi'])
     data = data.rename(columns={'Ngày' : 'Date', 'GIỜ' : 'Time', 'MS Ca thi': 'Session ID', 'Nhiệm vụ' : 'Roles', 'MS của CÁN BỘ COI THI' : 'Invigilator ID', 'Thời gian' : 'Duration', 'Thứ' : 'DoW', 'Cơ sở' : 'Campus'})
 
-    data = data[data['Roles'].str.endswith('CBCT', na=False)].copy()
-
     data['Date'] = data['Date'].str.split().str[0]
     data['DoW'] = data['DoW'].map({
         'Thứ 2': 'Monday',
@@ -185,12 +183,14 @@ def load_processing(csv_path: str, ssid: list = None):
     col_invig = next((c for c in cols if any(k in c for k in ["invigilator_id", "invigilator id"])), None)
     col_role = next((c for c in cols if any(k in c for k in ["roles"])), None)
     col_start = next((c for c in cols if any(k in c for k in ["start time"])), None)
+    col_end = next((c for c in cols if any(k in c for k in ["end time"])), None)
+
 
     if not col_shift or not col_invig:
         raise ValueError(f"Cannot find column: {cols}")
 
     shift_capacities = defaultdict(int)
-    shift_times = defaultdict(lambda: ("",""))  #Có dạng tuple: mặc định là (" ", " ")
+    shift_times = defaultdict(lambda: ("","",""))  #Có dạng tuple: mặc định là (date, start, end)
     invigilator_set = set()
 
     for index, row in df.iterrows():
@@ -212,17 +212,10 @@ def load_processing(csv_path: str, ssid: list = None):
         shift_capacities[shift_id] += 0
 
         if shift_id not in shift_times:
-            if col_date:
-                date_val = str(row[col_date]).strip()
-                date_val = date_val.split(" ")[0]
-            else:
-                date_val = ""
-            if col_start:
-                time_val = str(row[col_start]).strip()
-            else:
-                time_val = ""
-            shift_times[shift_id] = (date_val, time_val)
-
+            date_val = str(row[col_date]).strip().split(" ")[0] if col_date else ""
+            start_val = str(row[col_start]).strip() if col_start else ""
+            end_val = str(row[col_end]).strip() if col_end else ""
+            shift_times[shift_id] = (date_val, start_val, end_val)
 
         if not role.endswith("CBCT"):
             continue
@@ -235,9 +228,12 @@ def load_processing(csv_path: str, ssid: list = None):
 
     shifts = [{
                 "id": shift_id, 
-                "capacity": cap, 
-                "start time": shift_times.get(shift_id)[1]
+                "capacity": cap,
+                "date": shift_times[shift_id][0], 
+                "start time": shift_times[shift_id][1],
+                "end time": shift_times[shift_id][2]
                 } for shift_id, cap in shift_capacities.items()]
+    
     invigs = sorted(list(invigilator_set))
 
     # print(f"Shift list: {shifts}")
@@ -249,9 +245,12 @@ def overlap(shifts):
     overlaps = []
     for s1, s2 in combinations(shifts, 2):
         id1, id2 = s1["id"], s2["id"]
+        d1, d2 = s1.get("date"), s2.get("date")
         t1, t2 = s1.get("start time"), s2.get("start time")
-        if t1 and t2 and t1 == t2 and t1 != "":
-            overlaps.append((id1, id2))
+        e1, e2 = s1.get("end time"), s2.get("end time")
+        if d1 and d2 and d1 == d2 and t1 and t2 and e1 and e2: #only date should be check if the same, other than that we checking time range
+            if t1 < e2 and t2 < e1: #checking for time overlap
+                overlaps.append((id1, id2))
     return overlaps
 
 def get_busy_list(invigilators, shifts, rng):
