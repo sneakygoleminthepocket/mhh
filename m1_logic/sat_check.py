@@ -16,8 +16,6 @@ def data_preprocess():
     data = data.drop(columns=['Ca thi'])
     data = data.rename(columns={'Ngày' : 'Date', 'GIỜ' : 'Time', 'MS Ca thi': 'Session ID', 'Nhiệm vụ' : 'Roles', 'MS của CÁN BỘ COI THI' : 'Invigilator ID', 'Thời gian' : 'Duration', 'Thứ' : 'DoW', 'Cơ sở' : 'Campus'})
 
-    data = data[data['Roles'].str.endswith('CBCT', na=False)].copy()
-
     data['Date'] = data['Date'].str.split().str[0]
     data['DoW'] = data['DoW'].map({
         'Thứ 2': 'Monday',
