@@ -253,17 +253,16 @@ def overlap(shifts):
                 overlaps.append((id1, id2))
     return overlaps
 
-def get_busy_list(invigilators, shifts, rng):
+def get_busy_list(invigilators, shifts, random_generator, busy_probability):
     busy_list = []
     shift_ids = sorted([s["id"] for s in shifts if s["capacity"] >= 1])
     print(f"shift IDs: {shift_ids}")
 
     for i in sorted(invigilators):
-        k = rng.randint(0, len(shift_ids))
-        chosen_busy = rng.sample(shifts, k)
-        # print(f"Chosen busy: {chosen_busy}")
-        for s in chosen_busy:
-            busy_list.append((i, s["id"]))
+        for s in shift_ids:
+            if random_generator.random() < busy_probability:
+                busy_list.append((i, s ))
+            
     return busy_list
 
 
@@ -276,7 +275,7 @@ def main():
     with open(seed_path, "r", encoding="utf-8") as f:
         seed = int(f.read().strip())
 
-    rng = random.Random(seed)
+    random_generator = random.Random(seed)
 
     # 2. Read Toy Instance
     csv_file = data_preprocess() 
@@ -289,16 +288,19 @@ def main():
 
     overlaps = overlap(shifts)
 
-    busy_list = get_busy_list(invigs, shifts, rng)
-    print(f"Busy: {busy_list}")
-
     print(f"[*] Instance loaded: {len(shifts)} shifts, {len(invigs)} invigilators, {len(overlaps)} overlaps.")
 
     # 3.SAT Case
-    status_sat, model_res = checkSAT(shifts, invigs, [], overlaps)
+    busy_list_sat = get_busy_list(invigs, shifts, random_generator, 0.03)
+    print(f"Busy: {busy_list_sat}")
+    status_sat, model_res = checkSAT(shifts, invigs, busy_list_sat, overlaps)
     print(f"Test 1 (SAT Check): {status_sat}")
 
-    status_unsat, core_res = checkSAT(shifts, invigs,busy_list, overlaps)
+    
+    print("=======================")
+    busy_list_unsat = get_busy_list(invigs, shifts, random_generator, 0.6)
+    print(f"Busy: {busy_list_unsat}")
+    status_unsat, core_res = checkSAT(shifts, invigs,busy_list_unsat, overlaps)
     print(f"Test 2 (UNSAT Check): {status_unsat}")
 
     # 5. Xuất kết quả máy đọc được ra file m1_logic/sat_result.json
