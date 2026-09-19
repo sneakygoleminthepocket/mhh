@@ -3,17 +3,26 @@
     x[i, j] = 0  otherwise
 """
 
+import random
+
+import pandas as pd
 import pulp
 
 try:
     # ``python -m m1_logic.logic_to_lp``
-    from .sat_check import data_preprocess, load_processing, overlap
+    from .sat_check import (
+        data_preprocess,
+        get_busy_list,
+        load_processing,
+        overlap,
+    )
 except ImportError:
     # ``python m1_logic/logic_to_lp.py``
-    from sat_check import data_preprocess, load_processing, overlap
+    from sat_check import data_preprocess, get_busy_list, load_processing, overlap
 
 
 DEMO_SESSION_IDS = ["20260602_2", "20260602_3", "20260602_5"]
+DEMO_BUSY_PROBABILITY = 0.03
 
 
 def create_assignment_variables(invigilators, shifts):
@@ -149,17 +158,29 @@ def build_logic_to_lp_model(shifts, invigilators, busy_list, overlaps):
 
 
 def run_demo():
-    # Use the same real-data preprocessing pipeline and representative sessions
-    # as sat_check.py. The source dataset has no availability column, so no
-    # synthetic busy pairs are added to the LP demo.
+    # Use the same preprocessing, representative sessions, and seeded busy-list
+    # generator as sat_check.py.
     processed_csv = data_preprocess()
-    shifts, invigilators = load_processing(processed_csv, DEMO_SESSION_IDS)
+    processed_data = pd.read_csv(processed_csv)
+    demo_data = processed_data[
+        processed_data["Session ID"].isin(DEMO_SESSION_IDS)
+    ].copy()
+    shifts, invigilators = load_processing(demo_data)
     overlaps = overlap(shifts)
-    busy_list = []
+
+    with open("data/seed.txt", "r", encoding="utf-8") as seed_file:
+        seed = int(seed_file.read().strip())
+    busy_list = get_busy_list(
+        invigilators,
+        shifts,
+        random.Random(seed),
+        DEMO_BUSY_PROBABILITY,
+    )
 
     print(
         f"Loaded real data: {len(shifts)} shifts, "
-        f"{len(invigilators)} invigilators, {len(overlaps)} overlaps."
+        f"{len(invigilators)} invigilators, {len(overlaps)} overlaps, "
+        f"{len(busy_list)} busy pairs."
     )
 
     model, assignment = build_logic_to_lp_model(
