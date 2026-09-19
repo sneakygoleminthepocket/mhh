@@ -5,6 +5,16 @@
 
 import pulp
 
+try:
+    # ``python -m m1_logic.logic_to_lp``
+    from .sat_check import data_preprocess, load_processing, overlap
+except ImportError:
+    # ``python m1_logic/logic_to_lp.py``
+    from sat_check import data_preprocess, load_processing, overlap
+
+
+DEMO_SESSION_IDS = ["20260602_2", "20260602_3", "20260602_5"]
+
 
 def create_assignment_variables(invigilators, shifts):
     # Create all binary variables x[i,j].
@@ -139,16 +149,18 @@ def build_logic_to_lp_model(shifts, invigilators, busy_list, overlaps):
 
 
 def run_demo():
+    # Use the same real-data preprocessing pipeline and representative sessions
+    # as sat_check.py. The source dataset has no availability column, so no
+    # synthetic busy pairs are added to the LP demo.
+    processed_csv = data_preprocess()
+    shifts, invigilators = load_processing(processed_csv, DEMO_SESSION_IDS)
+    overlaps = overlap(shifts)
+    busy_list = []
 
-    shifts = [
-        {"id": "S1", "capacity": 1},
-        {"id": "S2", "capacity": 1},
-    ]
-    invigilators = ["I1", "I2"]
-
-    # I1 is unavailable for S1. S1 and S2 overlap.
-    busy_list = [("I1", "S1")]
-    overlaps = [("S1", "S2")]
+    print(
+        f"Loaded real data: {len(shifts)} shifts, "
+        f"{len(invigilators)} invigilators, {len(overlaps)} overlaps."
+    )
 
     model, assignment = build_logic_to_lp_model(
         shifts,
