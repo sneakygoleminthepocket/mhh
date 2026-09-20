@@ -349,12 +349,12 @@ def main():
     out_payload = {
         "seed": seed,
         "sat_case": {
-            "status": status_sat,
+            "satisfiable": True if status_sat == "SAT" else False,
             "model": model_res
         },
         "unsat_case": {
-            "status": status_unsat,
-            "minimal_core": core_res
+            "satisfiable": True if status_unsat == "SAT" else False,
+            "unsat_core": core_res
         }
     }
 
