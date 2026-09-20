@@ -9,6 +9,12 @@ Fill in each stage to call your module code; keep the CLI and the stage order st
 This skeleton ships in the course template repository ("Use this template", not a fork).
 """
 import argparse, sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parent))
+
+# Import hàm chạy M1 từ sat_check.py
+from m1_logic.sat_check import main as run_m1
 
 from m1_logic.sat_check import main as m1_main
 
