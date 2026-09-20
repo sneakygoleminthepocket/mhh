@@ -6,3 +6,12 @@
     - 2550060 Nguyễn Ngọc Minh Hoàng: preprocessed and extracted data slice used for the toy instance.
     - 2550229 Lê Huỳnh Thuận: encoded CNF for the toy instance with SAT case.
     - 2550059 Nguyễn Minh Hoàng: encoded CNF for the toy instance with UNSAT case and merged with SAT case into a single sat_check.py file.
+
+## week-02 (14-20 Sep)
+- Progress: finished up req 1.3 for LP bridge; mainly focused on reviewing and changing, fixing code to match the latest info from the assignment forum, preparing for next module.
+- Per member: 
+    - 2550010 Lê Xuân Hoàng Bách: reviewed and proposed changes to code.
+    - 2550060 Nguyễn Ngọc Minh Hoàng: reviewed code and proposed changes.
+    - 2550229 Lê Huỳnh Thuận: reviewed and proposed changes/fixes to existing code.
+    - 2550059 Nguyễn Minh Hoàng: reviewed code and suggested changes to be made.
+    - 2550250 Trần Đức Vinh: wrote down rules to translate logic into LP constraints in markdown; encoded CNF of toy instance into LP constraints in Python.
