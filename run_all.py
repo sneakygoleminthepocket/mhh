@@ -16,6 +16,8 @@ sys.path.append(str(Path(__file__).resolve().parent))
 # Import hàm chạy M1 từ sat_check.py
 from m1_logic.sat_check import main as run_m1
 
+from m1_logic.sat_check import main as m1_main
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, required=True, help="from data/seed.txt")
@@ -24,8 +26,7 @@ def main():
     a = ap.parse_args()
 
     if a.stage in ("all", "m1"):
-        # pass  # TODO: m1_logic  -> SAT feasibility / unsat core, logic->LP table
-        run_m1(a.seed)
+        m1_main(a.seed)
     if a.stage in ("all", "m2"):
         pass  # TODO: m2_ilp    -> build & solve the seeded ILP, report fairness vs baseline
     if a.stage in ("all", "m3"):

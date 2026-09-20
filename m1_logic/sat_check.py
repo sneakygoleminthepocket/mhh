@@ -371,4 +371,8 @@ def main(seed: int):
 
 
 if __name__ == "__main__":
-    main()
+    #allow independent execution without runnning run_all.py
+    with open("data/seed.txt", "r", encoding="utf-8") as f:
+        seed = int(f.read().strip())
+
+    main(seed)
