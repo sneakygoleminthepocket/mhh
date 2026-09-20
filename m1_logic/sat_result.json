@@ -1,7 +1,7 @@
 {
   "seed": 2035395110,
   "sat_case": {
-    "status": "SAT",
+    "satisfiable": true,
     "model": {
       "20260529_1": [
         "CB022",
@@ -23,8 +23,8 @@
     }
   },
   "unsat_case": {
-    "status": "UNSAT",
-    "minimal_core": [
+    "satisfiable": false,
+    "unsat_core": [
       "capacity_min_20260601_2_56",
       "busy_CB046_20260601_2",
       "busy_CB044_20260601_2",
