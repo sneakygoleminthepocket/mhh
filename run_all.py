@@ -10,6 +10,8 @@ This skeleton ships in the course template repository ("Use this template", not 
 """
 import argparse, sys
 
+from m1_logic.sat_check import main as m1_main
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, required=True, help="from data/seed.txt")
@@ -18,7 +20,7 @@ def main():
     a = ap.parse_args()
 
     if a.stage in ("all", "m1"):
-        pass  # TODO: m1_logic  -> SAT feasibility / unsat core, logic->LP table
+        m1_main(a.seed)
     if a.stage in ("all", "m2"):
         pass  # TODO: m2_ilp    -> build & solve the seeded ILP, report fairness vs baseline
     if a.stage in ("all", "m3"):

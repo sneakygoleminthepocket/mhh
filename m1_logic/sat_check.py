@@ -298,15 +298,8 @@ def get_busy_list(invigilators, shifts, random_generator, busy_probability):
     return busy_list
 
 
-def main():
-    # 1. Read data/seed.txt
-    seed_path = "data/seed.txt"
-    if not os.path.exists(seed_path):
-        raise FileNotFoundError(f"Cannot find {seed_path}!")
-
-    with open(seed_path, "r", encoding="utf-8") as f:
-        seed = int(f.read().strip())
-
+def main(seed):
+    # 1. receive seed passed by run_all.py (source data/seed.txt)
     random_generator = random.Random(seed)
 
     # 2. Read Toy Instance
@@ -366,4 +359,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    #allow independent execution without runnning run_all.py
+    with open("data/seed.txt", "r", encoding="utf-8") as f:
+        seed = int(f.read().strip())
+
+    main(seed)
