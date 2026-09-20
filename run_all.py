@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent))
 
 # Import hàm chạy M1 từ sat_check.py
-from m1_logic.sat_check import main as run_m1
+
 
 from m1_logic.sat_check import main as m1_main
 

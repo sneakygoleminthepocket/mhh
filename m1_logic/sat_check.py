@@ -352,7 +352,7 @@ def main(seed: int):
 
     #4.UNSAT CASE
     print("=======================")
-    busy_list_unsat = get_busy_list(invigs, shifts, random_generator, 0.7)
+    busy_list_unsat = get_busy_list(invigs, shifts, random_generator, 0.6)
     print(f"Busy: {busy_list_unsat}")
     status_unsat, core_result = checkSAT(shifts, invigs,busy_list_unsat, overlaps)
     print(f"Test 2 (UNSAT Check): {status_unsat}")

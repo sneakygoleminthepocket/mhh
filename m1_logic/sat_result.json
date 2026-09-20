@@ -2,14 +2,14 @@
   "satisfiable": false,
   "model": null,
   "unsat_core": [
-    "capacity_min_20260603_3_0",
+    "capacity_min_20260603_3_210",
+    "busy_CB045_20260603_3",
     "busy_CB043_20260603_3",
     "busy_CB041_20260603_3",
     "busy_CB034_20260603_3",
     "busy_CB031_20260603_3",
     "busy_CB023_20260603_3",
     "busy_CB022_20260603_3",
-    "busy_CB015_20260603_3",
     "busy_CB013_20260603_3"
   ]
 }
