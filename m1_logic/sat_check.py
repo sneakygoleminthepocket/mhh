@@ -159,8 +159,9 @@ def checkSAT(shifts, invigilators, busy_list, overlaps):
     if status == sat:
         model = solver.model()
         model = {
-            s["id"]: [i for i in invigilators if bool(model.eval(a[i][s["id"]]))]
+            f"x_{i}_{s['id']}": 1 if bool(model.eval(a[i][s["id"]])) else 0
             for s in shifts
+            for i in invigilators
         }
         return "SAT", model
 
@@ -184,7 +185,6 @@ def create_toy_instance(df_preprocessed, session_config, seed, output_path=None)
 
     sample_df = []
     for ssid, count in session_config:
-        # mask = df_preprocessed[col_shift].astype(str).str.strip() == str(ssid).strip()
         if ssid:
             sub_df = df_preprocessed[df_preprocessed[col_shift] == str(ssid)]   # Extract a sub df containing only rows that has Session ID (ssid) from df_preprocessed
         
@@ -298,14 +298,14 @@ def get_busy_list(invigilators, shifts, random_generator, busy_probability):
     return busy_list
 
 
-def main():
+def main(seed: int):
     # 1. Read data/seed.txt
-    seed_path = "data/seed.txt"
-    if not os.path.exists(seed_path):
-        raise FileNotFoundError(f"Cannot find {seed_path}!")
+    # seed_path = "data/seed.txt"
+    # if not os.path.exists(seed_path):
+    #     raise FileNotFoundError(f"Cannot find {seed_path}!")
 
-    with open(seed_path, "r", encoding="utf-8") as f:
-        seed = int(f.read().strip())
+    # with open(seed_path, "r", encoding="utf-8") as f:
+    #     seed = int(f.read().strip())
 
     random_generator = random.Random(seed)
 
@@ -314,7 +314,7 @@ def main():
     if not os.path.exists(preprocessed_csv_file):
         preprocessed_csv_file = "data/processed_toy_instance_2.csv"
 
-    session_config = [('20260529_1', 4), ('20260528_3', 5), ('20260601_2', 5)]
+    session_config = [('20260529_1', 4), ('20260528_3', 1), ('20260601_2', 2), ('20260603_3', 5), ('20260603_4',2)]
     csv_file = pd.read_csv(preprocessed_csv_file)
     # 4. Gọi hàm tạo Toy Instance
     toy_instance_df = create_toy_instance(
@@ -332,37 +332,42 @@ def main():
 
     print(f"[*] Instance loaded: {len(shifts)} shifts, {len(invigs)} invigilators, {len(overlaps)} overlaps.")
 
+    output_path = "m1_logic/sat_result.json"
+
     # 3.SAT Case
     busy_list_sat = get_busy_list(invigs, shifts, random_generator, 0.03)
     print(f"Busy: {busy_list_sat}")
-    status_sat, model_res = checkSAT(shifts, invigs, busy_list_sat, overlaps)
+    status_sat, model_result = checkSAT(shifts, invigs, busy_list_sat, overlaps)
     print(f"Test 1 (SAT Check): {status_sat}")
 
+    out_sat = {
+                "satisfiable": True,
+                "model": model_result,
+                "unsat_core": None
+            }
     
+    with open(output_path, "w", encoding="utf-8") as f:
+            json.dump(out_sat, f, indent=2, ensure_ascii=False)
+    print(f"Save results at: {output_path}")
+
+    #4.UNSAT CASE
     print("=======================")
-    busy_list_unsat = get_busy_list(invigs, shifts, random_generator, 0.6)
+    busy_list_unsat = get_busy_list(invigs, shifts, random_generator, 0.7)
     print(f"Busy: {busy_list_unsat}")
-    status_unsat, core_res = checkSAT(shifts, invigs,busy_list_unsat, overlaps)
+    status_unsat, core_result = checkSAT(shifts, invigs,busy_list_unsat, overlaps)
     print(f"Test 2 (UNSAT Check): {status_unsat}")
 
-    # 5. Xuất kết quả máy đọc được ra file m1_logic/sat_result.json
-    out_payload = {
-        "seed": seed,
-        "sat_case": {
-            "status": status_sat,
-            "model": model_res
-        },
-        "unsat_case": {
-            "status": status_unsat,
-            "minimal_core": core_res
-        }
-    }
-
-    output_path = "m1_logic/sat_result.json"
+    out_unsat = {
+                "satisfiable": False,
+                "model": None,
+                "unsat_core": core_result
+            }
+    
     with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(out_payload, f, indent=2, ensure_ascii=False)
+        json.dump(out_unsat, f, indent=2, ensure_ascii=False)
 
     print(f"Save results at: {output_path}")
+    
 
 
 if __name__ == "__main__":

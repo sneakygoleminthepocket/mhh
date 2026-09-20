@@ -9,6 +9,12 @@ Fill in each stage to call your module code; keep the CLI and the stage order st
 This skeleton ships in the course template repository ("Use this template", not a fork).
 """
 import argparse, sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parent))
+
+# Import hàm chạy M1 từ sat_check.py
+from m1_logic.sat_check import main as run_m1
 
 def main():
     ap = argparse.ArgumentParser()
@@ -18,7 +24,8 @@ def main():
     a = ap.parse_args()
 
     if a.stage in ("all", "m1"):
-        pass  # TODO: m1_logic  -> SAT feasibility / unsat core, logic->LP table
+        # pass  # TODO: m1_logic  -> SAT feasibility / unsat core, logic->LP table
+        run_m1(a.seed)
     if a.stage in ("all", "m2"):
         pass  # TODO: m2_ilp    -> build & solve the seeded ILP, report fairness vs baseline
     if a.stage in ("all", "m3"):
