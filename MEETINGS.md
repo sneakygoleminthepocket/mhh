@@ -20,3 +20,14 @@
     - Lê Huỳnh Thuận: Review and improve core code for module 1.
     - Nguyễn Minh Hoàng: Review and improve core code for module 1.
     - Trần Đức Vinh: Encode LP linear constraints in Python.
+
+## 2026-09-23 (week-03)
+- Attendance: All present.
+- Decisions: Chosen a custom third soft constraint, fatigue limit and set up objective function.
+- Task split for the coming week (who does what across all four modules):
+
+    - Lê Xuân Hoàng Bách: declare the chosen objective function; define soft constraints.
+    - Nguyễn Ngọc Minh Hoàng: data preprocessing and generating synthetic preferences; performance and baseline comparison.
+    - Lê Huỳnh Thuận: declare the types and meaning of variables; provide the counter-example (wrong model).
+    - Nguyễn Minh Hoàng: implement in an ILP solver and tuning.
+    - Trần Đức Vinh: extract sets and parameters; declare hard constraints.
