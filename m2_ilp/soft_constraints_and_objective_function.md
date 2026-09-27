@@ -46,4 +46,31 @@
 - Accumulative penalty: $P_{late} = \sum_{i \in I} \sum_{j \in S} \text{Late} (j) \times x_{ij}$
 
 
+## Objective function
+
+- We define our objective function as: $Z = t + w_{1} \times P_{location} + w_{2} \times P_{fatigue} + w_{3} \times P_{late}$ where $w_{1}, w_{2}, w_{3}$ are the weights of location, fatigue and late shift penalty, respectively.
+
+- Weight mapping:
+  - $w_{1}$ = weights[0]
+  - $w_{2}$ = weights[1] 
+  - $w_{3}$ = weights[2]
+
+
+- In objective function $Z$, the term $t$ is the fairness surrogate defined as the maximum workload of each invigilator: $t \geq \sum_{j \in S} x_{ij} = s_{i} \quad \forall i \in I$. The bottleneck of that constraint is the invigilator currently with the most workload  ($t$ must be at least $\max_{i \in I} s_{i}$) so our goal is to minimize $t$ to redistribute workload from the most heavily burdened invigilators to others. This ensures a balanced and fair distribution of labor among invigilators. The weighted penalties are added to $t$ to penalize the objective function when a soft constraint is violated (when its acummulative penalty increments past 0). This is because we aim to minimize $t$ so when there are penalties, they will act as obstacles to this process by increasing the whole function $Z$, working against the minimization instead. Configuring it this way will make the ILP solver avoid violating those soft constraints and only take this risk when the tradeoff is really worth it.
+
+
+- Our core problem will look like this:
+
+    - minimize $Z = t + w_{1} \times P_{location} + w_{2} \times P_{fatigue} + w_{3} \times P_{late}$
+
+
+  subject to:
+
+  - $t \geq s_i, \quad \text{where} \ s_{i} = \sum_{j \in S} x_{ij} \quad \forall i \in I$           (fairness bound)
+  - $e_{i} \geq 0, \quad e_{i} \geq s_{i} - K \quad \forall i \in I$              (fatigue linearization)
+  - Capacity rule (Module 1)
+  - Availability rule (Module 1)
+  - Overlap / no-double-booking rule (Module 1)
+  - $x_{ij} \in \{0, 1\} \quad \forall i \in I, j \in S$
+  - $t \in \mathbb{R}, e_{i} \in \mathbb{R}$
 
