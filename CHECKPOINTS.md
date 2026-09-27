@@ -15,3 +15,10 @@
     - 2550229 Lê Huỳnh Thuận: reviewed and proposed changes/fixes to existing code.
     - 2550059 Nguyễn Minh Hoàng: reviewed code and suggested changes to be made.
     - 2550250 Trần Đức Vinh: wrote down rules to translate logic into LP constraints in markdown; encoded CNF of toy instance into LP constraints in Python.
+
+# week-03 (21-27 Sep)
+- Progress: defined the types and meanings for the variables; defined soft constraints as well as the objective function.
+- Per member: 
+    - 2550010 Lê Xuân Hoàng Bách: defined soft constraints and objective function.
+    - 2550229 Lê Huỳnh Thuận: defined types and meanings of decision variables.
+    - 2550060 Nguyễn Ngọc Minh Hoàng: added `data_process.py` as a standalone version for the data preprocessing task.
