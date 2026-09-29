@@ -165,13 +165,13 @@ $$
 - Accumulative penalty: $P_{fatigue} = \sum_{i \in I} e_{i}$
 
 ## Location preference
-- Each invigilator's location is simulated via the team's seed, similar to $\text{Busy}(i,j)$ in Module 1. We generate a category called $\text{pref\_code}(i)$, which is a function that randomly maps each invigilator $i$ to an integer in $\{0, 1, 2\}$ via
+- Each invigilator's location is simulated via the team's seed, similar to $\text{Busy}(i,j)$ in Module 1. We generate a category called $\text{pref}(i)$, which is a function that randomly maps each invigilator $i$ to an integer in $\\{0, 1, 2\\}$ via
   the team's seed, where
   0 = balanced (no preference), 1 = prefers CS1, 2 = prefers CS2.
 
 - The truth value for the predicate $\text{Prefer}(i, c)$ can be determined as follows:
 
-  - $\text{Prefer}(i, c) := (\text{pref\_code}(i) = 1 \land c = \text{Campus 1}) \lor (\text{pref\_code}(i) = 2 \land c = \text{Campus 2})$ 
+  - $\text{Prefer}(i, c) := (\text{pref}(i) = 1 \land c = \text{Campus 1}) \lor (\text{pref}(i) = 2 \land c = \text{Campus 2})$ 
 
 - Each invigilator $i$ falls into only one of these three categories:
     - Prefers CS1: $\text{Prefer}(i, \text{Campus 1}) \land \neg \text{Prefer}(i, \text{Campus 2})$
