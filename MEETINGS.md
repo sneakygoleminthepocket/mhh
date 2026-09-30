@@ -31,3 +31,15 @@
     - Lê Huỳnh Thuận: declare the types and meaning of variables; provide the counter-example (wrong model).
     - Nguyễn Minh Hoàng: implement in an ILP solver and tuning.
     - Trần Đức Vinh: extract sets and parameters; declare hard constraints.
+
+
+## 2026-09-30 (week-04)
+- Attendance: All present.
+- Decisions: Continue working on the module; updating latest info from the forum and incorporate into current work.
+- Task split for the coming week (who does what across all four modules):
+
+    - Lê Xuân Hoàng Bách: audit and review code/pull requests.
+    - Nguyễn Ngọc Minh Hoàng: data preprocessing and generating synthetic preferences; performance and baseline comparison.
+    - Lê Huỳnh Thuận: review pull requests; provide the counter-example (wrong model).
+    - Nguyễn Minh Hoàng: implement in an ILP solver and tuning.
+    - Trần Đức Vinh: extract sets and parameters; hard constraints for solver.
