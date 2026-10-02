@@ -1,4 +1,4 @@
-# 2.1 Sets and Parameters (Beta)
+# 2.1 Sets and Parameters
 
 This section defines the input sets and parameters used by the ILP model. A
 parameter is a fixed input to the model; it is not chosen by the solver.
@@ -65,17 +65,17 @@ $$
 | $w_2$ | Positive number | Weight of the fatigue penalty |
 | $w_3$ | Positive number | Weight of the late-shift penalty |
 
-The final values of $w_1,w_2,w_3$ have not yet been fixed in the current
-implementation. They must be generated or selected reproducibly from the team
-seed and then justified during tuning.
+The values of $w_1,w_2,w_3$ are supplied by the tuning stage. They are generated
+or selected reproducibly from the team seed and justified by the comparison of
+solver results.
 
 ## Data-quality note
 
 Some CBCT rows have a missing value in the `Campus` column, and three sessions
 contain rows from both Campus 1 and Campus 2. Therefore, the extractor stores a
-list $C_j$ instead of silently forcing one campus onto each session. The team
-must decide how a multi-campus session is represented by the decision variables
-before the location-preference penalty is finalized.
+list $C_j$ instead of silently forcing one campus onto each session. This keeps
+missing and multi-campus information visible for preprocessing and for the
+location-preference calculation.
 
 ## Reproducible extraction
 
