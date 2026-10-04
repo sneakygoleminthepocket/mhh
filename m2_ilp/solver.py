@@ -12,7 +12,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 # =============================================================================
 # TASK 2.8: CONFIGUR SOLVER AND TUNING
 # =============================================================================
-
+# CONFIGURE PARAMETERS FOR SOLVER
 def configure_solver(
     time_limit_sec: int = 120,          # Giới hạn thời gian chạy solver (giây) [Task 2.8: 60s - 120s]
     relative_gap_limit: float = 0.02,   # Dung sai dừng sớm tương đối [Task 2.8: MIP Gap 1% - 3%, mặc định 2%]
@@ -30,7 +30,7 @@ def configure_solver(
         solver.parameters.random_seed = int(random_seed)
     return solver
 
-
+# SANITIZE BUSY TUPLES
 def sanitize_busy_tuples(
     simulated_busy_tuples: Iterable[Tuple[str, str]],               # Tập bận ngẫu nhiên sinh từ seed
     fixed_role_assignments: Optional[Iterable[Tuple[str, str]]] = None, # Phân công Thư ký/Trưởng HĐ từ lịch gốc
@@ -319,7 +319,7 @@ def solve_invigilator_assignment(
 
         return pd.DataFrame(assigned_records), solve_info, status_name
 
-    # Task 2.8: Kích hoạt chẩn đoán gỡ lỗi khi bài toán báo INFEASIBLE
+    # Task 2.8: CHECK INFEASIBLE
     diag = check_infeasibility(
         invigilator_list=invigilator_list,
         shift_dict=active_shifts,
