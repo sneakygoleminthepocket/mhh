@@ -22,3 +22,12 @@
     - 2550010 Lê Xuân Hoàng Bách: defined soft constraints and objective function.
     - 2550229 Lê Huỳnh Thuận: defined types and meanings of decision variables.
     - 2550060 Nguyễn Ngọc Minh Hoàng: added `data_process.py` as a standalone version for the data preprocessing task.
+
+
+# week-04 (28 Sep - 4 Oct)
+- Progress: extracted data, parameters and generated necessary synthetic data; built a prototype for the solver and will update if received new info from the forum.
+- Per member: 
+    - 2550010 Lê Xuân Hoàng Bách: reviewed code and pull requests.
+    - 2550060 Nguyễn Ngọc Minh Hoàng: Python script for data processing and generating synthetic preferences.
+    - 2550059 Nguyễn Minh Hoàng: prototype for the solver; reviewed code and pull requests.
+    - 2550250 Trần Đức Vinh: extracted sets and parameters of the problem.
