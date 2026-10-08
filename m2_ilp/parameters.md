@@ -41,14 +41,14 @@ mean workload is 9.81 sessions per invigilator and the median is 10.
 | Symbol | Type | Meaning | Construction |
 | --- | --- | --- | --- |
 | $b_{ij}$ | Binary | 1 if invigilator $i$ is unavailable for session $j$ | Seeded rule shared with Module 1 |
-| $p_i$ | $\{0,1,2\}$ | Location preference of invigilator $i$ | Seeded synthetic data |
+| $p_i$ | $\{\mathrm{BOTH},\mathrm{CS1},\mathrm{CS2}\}$ | Location preference of invigilator $i$ | Seeded synthetic data |
 | $h_j$ | Binary | 1 if session $j$ is a late shift; 0 otherwise | 1 when $u_j=18{:}15$ |
 
 The preference categories are:
 
-- $p_i=0$: no campus preference;
-- $p_i=1$: prefers Campus 1;
-- $p_i=2$: prefers Campus 2.
+- $p_i=\mathrm{BOTH}$: no campus preference;
+- $p_i=\mathrm{CS1}$: prefers Campus 1;
+- $p_i=\mathrm{CS2}$: prefers Campus 2.
 
 All simulated values must use the committed team seed:
 
@@ -87,4 +87,26 @@ python m2_ilp/parameters.py
 
 reads `data/processed_data.csv` and `data/seed.txt`, then generates
 `m2_ilp/parameters_result.json`. The script does not modify the processed CSV.
+
+### Interface between Tasks 2.6, 2.1, and 2.7
+
+Task 2.6 owns CSV cleaning and the preference generator
+`synthetic_fabricator(seed, invigilators)` in `data_process.py`. Task 2.1
+extracts the CBCT sets and derived parameters, then calls that generator with
+sorted, unique CBCT IDs and the committed seed. It checks that the returned
+dictionary contains exactly these IDs, reuses Task 2.6's `_normalize_preference`
+to convert the current numeric output (`0 -> BOTH`, `1 -> CS1`, `2 -> CS2`),
+and validates the labels. The conversion also accepts `BOTH`, `CS1`, `CS2`
+directly. Task 2.1 does not independently generate preferences.
+
+The agreed handoff is the dictionary returned by `build_parameters()` and its
+JSON export, `parameters_result.json`. Preferences are stored under
+`parameters.location_preference`. Task 2.7 still needs to migrate from
+`structured_output.csv` to this interface. Preference labels already match
+the solver's `BOTH`/`CS1`/`CS2` convention. Recorded campus names remain
+`Campus 1`/`Campus 2`; these need mapping when preparing solver input.
+Task 2.6's duplicate parameter extraction in `data_encode()` remains to be
+removed by its owner. Multi-campus handling and the availability source also
+need agreement before the full solver integration; this interface change does
+not resolve them.
 
