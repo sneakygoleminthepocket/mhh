@@ -1,20 +1,26 @@
 """Extract the sets and fixed parameters used by the Module 2 ILP model.
 
 This module reads the processed CSV produced by ``data_process.py``.  It does
-not clean or overwrite that CSV.  Synthetic location preferences are generated
-with the committed team seed so that every run gives the same result.
+not clean or overwrite that CSV. Task 2.6's ``synthetic_fabricator`` generates
+location preferences; Task 2.1 supplies the sorted CBCT IDs and committed seed,
+validates the returned values, and assembles the model parameters.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import random
 from itertools import combinations
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
+
+if __package__:
+    from .data_process import _normalize_preference, synthetic_fabricator
+else:
+    # Support the documented command: python m2_ilp/parameters.py
+    from data_process import _normalize_preference, synthetic_fabricator
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -33,9 +39,9 @@ REQUIRED_COLUMNS = {
 }
 
 PREFERENCE_LABELS = {
-    0: "No preference",
-    1: "Campus 1",
-    2: "Campus 2",
+    "BOTH": "No preference",
+    "CS1": "Campus 1",
+    "CS2": "Campus 2",
 }
 
 
@@ -68,7 +74,7 @@ def _one_required_value(group: pd.DataFrame, column: str, session_id: str) -> st
 
 
 def extract_parameters(data: pd.DataFrame, seed: int) -> dict[str, Any]:
-    """Extract real parameters and generate seeded location preferences.
+    """Extract real parameters and include Task 2.6's seeded preferences.
 
     Only rows whose role ends in ``_CBCT`` belong to the invigilator model.
     Sessions with no CBCT row are therefore outside the set S.
@@ -123,11 +129,20 @@ def extract_parameters(data: pd.DataFrame, seed: int) -> dict[str, Any]:
         for invigilator_id in invigilators
     }
 
-    random_generator = random.Random(seed)
+    # _non_empty_values supplies sorted, unique IDs, so CSV row order does not
+    # change which random preference is assigned to each CBCT invigilator.
+    location_preference = synthetic_fabricator(seed, invigilators)
+    if set(location_preference) != set(invigilators):
+        raise ValueError("Task 2.6 preferences must cover exactly the CBCT IDs.")
+    # Reuse Task 2.6's conversion while its generator still returns 0/1/2.
+    # This also accepts the canonical labels if the generator returns them.
     location_preference = {
-        invigilator_id: random_generator.randint(0, 2)
-        for invigilator_id in invigilators
+        invigilator_id: _normalize_preference(value)
+        for invigilator_id, value in location_preference.items()
     }
+    if any(value not in PREFERENCE_LABELS
+           for value in location_preference.values()):
+        raise ValueError("Preferences must normalize to BOTH, CS1, or CS2.")
 
     late_shift = {
         session_id: int(start_time[session_id] == "18:15")
