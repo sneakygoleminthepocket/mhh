@@ -53,79 +53,6 @@ def fill(row: pd.Series) -> pd.Series:
     
     return row
 
-def data_encode():
-    """Encode processed assignment data as scheduling inputs.
-
-    Returns ``(invigilator_list, shift_dict, overlap_pairs, busy_tuples,
-    preference_dict)``. A preference cannot be inferred from assignments
-    alone, so invigilators are assigned ``BOTH`` unless a preference column
-    exists in the processed data.
-    """
-    data = pd.read_csv('data/processed_data.csv')
-
-    invigilator_list = data['Invigilator ID'].dropna().astype(str).unique().tolist()
-    shift_columns = ['Session ID', 'Date', 'Start time', 'End time', 'Campus']
-    shifts = data[shift_columns].drop_duplicates(subset=['Session ID']).copy()
-
-    shift_dict = {}
-    for _, shift in shifts.iterrows():
-        shift_id = str(shift['Session ID'])
-        campus = shift['Campus']
-        campus_map = {'Campus 1': 'CS1', 'Campus 2': 'CS2', 'Campus 3': 'CS2'}
-        start = pd.to_datetime(str(shift['Date']) + ' ' + str(shift['Start time']))
-        end = pd.to_datetime(str(shift['Date']) + ' ' + str(shift['End time']))
-        shift_dict[shift_id] = {
-            'capacity': int(data['Session ID'].astype(str).eq(shift_id).sum()),
-            'campus': campus_map.get(campus, campus),
-            'is_late': end.hour >= 17,
-            '_start': start,
-            '_end': end,
-        }
-
-    overlap_pairs = []
-    shift_ids = list(shift_dict)
-    for index, first_id in enumerate(shift_ids):
-        first = shift_dict[first_id]
-        for second_id in shift_ids[index + 1:]:
-            second = shift_dict[second_id]
-            if first['_start'].date() == second['_start'].date() and (
-                first['_start'] < second['_end'] and second['_start'] < first['_end']
-            ):
-                overlap_pairs.append((first_id, second_id))
-
-    busy_tuples = set()
-    for _, row in data.iterrows():
-        if pd.notna(row['Invigilator ID']) and pd.notna(row['Session ID']):
-            busy_tuples.add((str(row['Invigilator ID']), str(row['Session ID'])))
-
-    preference_columns = ['Preference', 'Campus Preference', 'Preferred Campus']
-    preference_column = next((column for column in preference_columns if column in data.columns), None)
-    preference_dict = {}
-    try:
-        with open('data/seed.txt', 'r', encoding='utf-8') as seed_file:
-            seed = int(seed_file.read().strip())
-    except FileNotFoundError:
-        seed = 0
-
-    synthetic_preferences = synthetic_fabricator(seed, invigilator_list)
-
-    for invigilator_id in invigilator_list:
-        if preference_column:
-            values = data.loc[
-                data['Invigilator ID'].astype(str).eq(invigilator_id), preference_column
-            ].dropna().astype(str)
-            preference = values.iloc[0] if not values.empty else 'BOTH'
-            preference_dict[invigilator_id] = _normalize_preference(preference)
-        else:
-            preference_dict[invigilator_id] = _normalize_preference(synthetic_preferences.get(invigilator_id, 0))
-
-    # Keep the public shift records limited to the requested fields.
-    for shift in shift_dict.values():
-        shift.pop('_start')
-        shift.pop('_end')
-
-    return invigilator_list, shift_dict, overlap_pairs, busy_tuples, preference_dict
-
 def data_preprocess():
     data = pd.read_csv('data/Dataset_Anonymized_Invigilator_Assignment_Problem.csv')
 
@@ -174,22 +101,4 @@ def data_preprocess():
     return "data/processed_data.csv"
 
 if __name__ == '__main__':
-    data_preprocess()
-    encoded = data_encode()
-    structured = {
-        'invigilators': encoded[0],
-        'shifts': encoded[1],
-        'overlap_pairs': encoded[2],
-        'busy_tuples': encoded[3],
-        'preferences': encoded[4],
-    }
-
-    export_rows = []
-    for key, value in structured.items():
-        export_rows.append({
-            'section': key,
-            'value': str(value),
-        })
-
-    pd.DataFrame(export_rows).to_csv('data/structured_output.csv', index=False)
-    print('Saved structured output to data/structured_output.csv')   
+    print(f'Preprocessed data saved to {data_preprocess()}')
