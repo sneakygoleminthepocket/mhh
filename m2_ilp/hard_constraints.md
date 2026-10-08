@@ -69,8 +69,9 @@ and supplies the seeded preference generator. Task 2.1 extracts the CBCT
 sets, capacities and overlaps and assembles the single parameter dictionary
 returned by `build_parameters()`, also exported as `parameters_result.json`.
 Task 2.7 must consume that dictionary instead of the old
-`structured_output.csv` interface. Preferences use integer codes `0/1/2`;
-they affect Task 2.3's soft objective, not the hard constraints below.
+`structured_output.csv` interface. Preferences use string labels `CS1`
+(prefers Campus 1), `CS2` (prefers Campus 2), and `BOTH` (no campus preference).
+They affect Task 2.3's soft objective, not the hard constraints below.
 
 | Mathematical input | Agreed Task 2.1 dictionary field |
 | --- | --- |
