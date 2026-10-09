@@ -1,12 +1,10 @@
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 import pandas as pd
 from ortools.sat.python import cp_model
-import json
-import os
 import random
 import sys
 from pathlib import Path
-import ast
+import json
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 # =============================================================================
@@ -33,14 +31,14 @@ def configure_solver(
 # SANITIZE BUSY TUPLES
 def sanitize_busy_tuples(
     simulated_busy_tuples: Iterable[Tuple[str, str]],               # Tập bận ngẫu nhiên sinh từ seed
-    fixed_role_assignments: Optional[Iterable[Tuple[str, str]]] = None, # Phân công Thư ký/Trưởng HĐ từ lịch gốc
+    fixed_role: Optional[Iterable[Tuple[str, str]]] = None, # Phân công Thư ký/Trưởng HĐ từ lịch gốc
     overlap_pairs: Optional[Iterable[Tuple[str, str]]] = None,      # Danh sách cặp ca thi trùng giờ
 ) -> Tuple[Set[Tuple[str, str]], Set[Tuple[str, str]]]:
     sim_busy = set(simulated_busy_tuples) if simulated_busy_tuples else set()
-    if not fixed_role_assignments:
+    if not fixed_role:
         return sim_busy, set(sim_busy)
 
-    fixed_set = set(fixed_role_assignments)
+    fixed_set = set(fixed_role)
     cleaned_sim_busy = sim_busy - fixed_set             # 1. Remove busy simulation nếu trùng ca trực cố định
     cbct_busy = set(cleaned_sim_busy) | set(fixed_set)  # 2. Cán bộ không được coi thi ở ca có vai trò cố định
 
@@ -59,12 +57,12 @@ def sanitize_busy_tuples(
 
 
 def check_infeasibility(
-    invigilator_list: List[str],                        # Danh sách ID CBCT: ['CB001', 'CB002', ...]
-    shift_dict: Dict[str, dict],                        # Từ điển thông tin ca thi
-    overlap_pairs: List[Tuple[str, str]],               # Danh sách cặp ca trùng giờ
-    busy_tuples: Set[Tuple[str, str]],                  # Tập hợp bận tổng hợp
-    fatigue_threshold_k: int = 10,                      # Threshold K (K = 10)
-    fixed_role_assignments: Optional[Set[Tuple[str, str]]] = None, # Phân công vai trò cố định
+    invigilator_list: List[str],   # Danh sách ID CBCT: ['CB001', 'CB002', ...]
+    shift_dict: Dict[str, dict],   # Từ điển thông tin ca thi
+    overlap_pairs: List[Tuple[str, str]], # Danh sách cặp ca trùng giờ
+    busy_tuples: Set[Tuple[str, str]],    # Tập hợp bận tổng hợp
+    threshold_k: int = 10,        # Threshold K (K = 10)
+    fixed_role: Optional[Set[Tuple[str, str]]] = None, # Phân công vai trò cố định
 ) -> Dict[str, Any]:
     
     active_shifts = {
@@ -78,9 +76,9 @@ def check_infeasibility(
     # Điểm nghẽn 1: So sánh average load với ngưỡng K
     avg_load = (total_capacity / num_invigs) if num_invigs > 0 else 0.0
     fatigue_warning = None
-    if avg_load > fatigue_threshold_k:
+    if avg_load > threshold_k:
         fatigue_warning = (
-            f"Avg load L_bar = {total_capacity}/{num_invigs} = {avg_load:.2f} > K = {fatigue_threshold_k}. "
+            f"Avg load L_bar = {total_capacity}/{num_invigs} = {avg_load:.2f} > K = {threshold_k}. "
             f"Threshold bắt buộc phải là SOFT CONSTRAINT (workload_i <= K + e_i); nếu đặt cứng sẽ INFEASIBLE."
         )
 
@@ -124,15 +122,15 @@ def check_infeasibility(
 
     # Điểm nghẽn 3: Conflict giữa fixed roles và busy tuples
     fixed_conflicts = []
-    if fixed_role_assignments:
-        fixed_conflicts = sorted(list(set(fixed_role_assignments) & set(busy_tuples)))
+    if fixed_role:
+        fixed_conflicts = sorted(list(set(fixed_role) & set(busy_tuples)))
 
     return {
         "num_invigilators": num_invigs,
         "num_active_shifts": num_shifts,
         "total_cbct_slots": total_capacity,
         "theoretical_avg_load": round(avg_load, 2),
-        "fatigue_threshold_k": fatigue_threshold_k,
+        "threshold_k": threshold_k,
         "fatigue_warning": fatigue_warning,
         "busy_density": round(busy_density, 4),
         "density_warning": density_warning,
@@ -158,19 +156,127 @@ def get_busy_list(invigilators, shift_dict, random_generator, busy_probability=0
 
     return busy_list
 
+# Filter những người có ít nhất 1 ca làm Thu ki, trưởng HĐ
+def get_fixed_role(data: pd.DataFrame) -> Set[Tuple[str, str]]:
+    role_names = data["Roles"].astype("string").str.strip()
+    fixed_role_rows = data[ ~role_names.str.endswith("_CBCT", na=False) & role_names.str.contains("Thư ký|Trưởng HĐ", case=False, na=False)].copy()
+    fixed_role_rows = fixed_role_rows.dropna(subset=["Invigilator ID", "Session ID"])
 
-def solve_invigilator_assignment(
+    return {
+        (str(row["Invigilator ID"]).strip(), str(row["Session ID"]).strip())
+        for _, row in fixed_role_rows.iterrows()
+        if str(row["Invigilator ID"]).strip() and str(row["Session ID"]).strip()
+    }
+
+#Check các Overlap Pairs
+def check_overlap_pairs(
+    data: pd.DataFrame,
+    fixed_role: Set[Tuple[str, str]],
+    shift_dict: dict,
+) -> List[Tuple[str, str]]:
+    fixed_sessions = {sessionID for _, sessionID in fixed_role}
+    if not fixed_sessions:
+        return []
+
+    session_times = {}
+    session_data = data.dropna(
+        subset=["Session ID", "Date", "Start time", "End time"]
+    ).drop_duplicates(subset=["Session ID"])
+
+    for _, row in session_data.iterrows():
+        sessionID = str(row["Session ID"]).strip()
+        session_start = pd.to_datetime(f"{row['Date']} {row['Start time']}")
+        session_end = pd.to_datetime(f"{row['Date']} {row['End time']}")
+        session_times[sessionID] = (session_start, session_end)
+
+    fixed_role_overlaps = set()
+    for fixed_sessionID in fixed_sessions:
+        if fixed_sessionID not in session_times:
+            continue
+        fixed_start, fixed_end = session_times[fixed_sessionID]
+
+        for active_sessionID, session_info in shift_dict.items():
+            active_sessionID = str(active_sessionID)
+            if active_sessionID == fixed_sessionID:
+                continue
+            if not all(
+                session_info.get(key)
+                for key in ("date", "start_time", "end_time")
+            ):
+                continue
+
+            active_start = pd.to_datetime(
+                f"{session_info['date']} {session_info['start_time']}"
+            )
+            active_end = pd.to_datetime(
+                f"{session_info['date']} {session_info['end_time']}"
+            )
+            if fixed_start.date() == active_start.date() and (
+                fixed_start < active_end and active_start < fixed_end
+            ):
+                fixed_role_overlaps.add((fixed_sessionID, active_sessionID))
+
+    return sorted(fixed_role_overlaps)   #return cặp ID of cặp ca có thời gian giao nhau: ('20260601_1', '20260601_2') với  [07:30, 09:30) giao nhau với [08:30, 10:30)
+
+# Post-solution Validator: sau khi solver giải xong thì kiểm tra lại result có vi phạm constraint nào không
+def verify_solution(
+    assigned_df: pd.DataFrame,
+    invigilator_list: List[str],
+    shift_dict: Dict[str, dict],
+    overlap_pairs: List[Tuple[str, str]],
+    busy_tuples: Set[Tuple[str, str]],
+) -> Dict[str, Any]:
+    assigned_tuples = {
+        (str(row["Invigilator ID"]), str(row["Session ID"]))
+        for _, row in assigned_df.iterrows()
+    }
+
+    #Check Capacity
+    capacity_violations = []
+    for sessionID, session_info in shift_dict.items():
+        assigned_count = sum(1 for _, assigned_session in assigned_tuples if assigned_session == str(sessionID))
+        required_count = int(session_info.get("capacity", 0))
+        if assigned_count != required_count:
+            capacity_violations.append({
+                "sessionID": str(sessionID),
+                "required": required_count,
+                "assigned": assigned_count,
+            })
+
+    #check availability: busy_conflicts = sorted(assigned_tuples & busy_tuples) -> nếu có giao nhau -> vi phạm constraint
+    busy_conflicts = sorted(assigned_tuples & {(str(invigilator_id), str(sessionID)) for invigilator_id, sessionID in busy_tuples })
+
+    #check overlap
+    overlap_conflicts = []
+    for first_session, second_session in overlap_pairs:
+        for invigilator_id in invigilator_list:
+            if (
+                (str(invigilator_id), str(first_session)) in assigned_tuples
+                and (str(invigilator_id), str(second_session)) in assigned_tuples
+            ):
+                overlap_conflicts.append((str(invigilator_id), str(first_session), str(second_session)))
+
+    return {
+        "valid": not capacity_violations and not busy_conflicts and not overlap_conflicts,
+        "capacity_violations": capacity_violations,
+        "busy_conflicts": busy_conflicts,
+        "overlap_conflicts": overlap_conflicts,
+    }
+
+
+def solver(
     invigilator_list: list,             # Danh sách ID CBCT: ['CB001', 'CB002', ...]
-    shift_dict: dict,                   # {shift_id: {'capacity': int, 'campus': 'CS1'/'CS2', 'is_late': bool}}
+    shift_dict: dict,                   # {shift_id: {'capacity': int, 'campuses': [...], 'is_late': bool}}
     overlap_pairs: list,                # Danh sách cặp ca trùng giờ: [('shift_1', 'shift_2'), ...]
     busy_tuples: set,                   # Tập bận: {('CB001', 'shift_1'), ...} (gồm bận mô phỏng từ seed)
     preference_dict: dict,              # Nguyện vọng: {'CB001': 'CS1', 'CB002': 'BOTH', ...}
     weights: list,                      # 3 trọng số phạt [w_loc, w_fatigue, w_late] trích từ make_seed.py
-    fatigue_threshold_k: int = 10,      # threshold K (K = 10 theo parameters.md & decisions)
+    threshold_k: int = 10,      # threshold K (K = 10 theo parameters.md & decisions)
     time_limit_sec: int = 120,          # Giới hạn thời gian chạy (Task 2.8: 60s - 120s)
     relative_gap_limit: float = 0.02,   # Dung sai dừng sớm MIP Gap (Task 2.8: 1% - 3%, mặc định 2%)
     num_search_workers: int = 8,        # Số luồng CPU song song (Task 2.8)
-    fixed_role_assignments: Optional[Set[Tuple[str, str]]] = None, # Phân công vai trò cố định (Thư ký/Trưởng HĐ)
+    fixed_role: Optional[Set[Tuple[str, str]]] = None, # Phân công vai trò cố định (Thư ký/Trưởng HĐ)
+    fixed_role_overlaps: Optional[List[Tuple[str, str]]] = None,
 ) -> Tuple[Optional[pd.DataFrame], Optional[Dict[str, Any]], str]:
 
     # Filtering shifts có C_j == 0 (chỉ có Thư ký/Trưởng HĐ)
@@ -179,10 +285,14 @@ def solve_invigilator_assignment(
     }
 
     # Đồng bộ hóa tập bận, loại trừ mâu thuẫn vai trò cố định (Task 2.8)
+    busy_overlap_pairs = list(overlap_pairs)
+    if fixed_role_overlaps:
+        busy_overlap_pairs.extend(fixed_role_overlaps)
+
     _, effective_busy = sanitize_busy_tuples(
         simulated_busy_tuples=busy_tuples,
-        fixed_role_assignments=fixed_role_assignments,
-        overlap_pairs=overlap_pairs,
+        fixed_role=fixed_role,
+        overlap_pairs=busy_overlap_pairs,
     )
 
     model = cp_model.CpModel()
@@ -213,7 +323,7 @@ def solve_invigilator_assignment(
     e: Dict[str, cp_model.IntVar] = {}  
     for i in invigilator_list:
         e[i] = model.NewIntVar(0, len(active_shifts), f"fatigue_excess_{i}")
-        model.Add(e[i] >= workload[i] - fatigue_threshold_k)
+        model.Add(e[i] >= workload[i] - threshold_k)
 
 
     # 2. KHAI BÁO HARD CONSTRAINT (Task 2.4)
@@ -252,7 +362,12 @@ def solve_invigilator_assignment(
         pref = preference_dict.get(i, "BOTH")
         if pref != "BOTH":  # Bỏ qua không phạt nếu cán bộ chọn BOTH
             for j, s_info in active_shifts.items():
-                if pref != s_info.get("campus"):
+                campuses = s_info.get("campuses", s_info.get("campus"))
+                if isinstance(campuses, str):
+                    campuses = {campuses}
+                else:
+                    campuses = set(campuses or [])
+                if campuses and pref not in campuses:
                     location_violation_terms.append(x[i, j])
 
     # P_late: Tổng số phân công rơi vào các ca thi tối muộn (18:15)
@@ -317,18 +432,32 @@ def solve_invigilator_assignment(
             "workloads": individual_workloads,
         }
 
-        return pd.DataFrame(assigned_records), solve_info, status_name
+        assigned_df = pd.DataFrame(assigned_records)
+        verification = verify_solution(
+            assigned_df=assigned_df,
+            invigilator_list=invigilator_list,
+            shift_dict=active_shifts,
+            overlap_pairs=overlap_pairs,
+            busy_tuples=effective_busy,
+        )
+
+        solve_info["verification"] = verification
+        if not verification["valid"]:
+            print(f"Solution verification failed: {verification}")
+            return None, solve_info, "INVALID"
+
+        return assigned_df, solve_info, status_name
 
     # Task 2.8: CHECK INFEASIBLE
     diag = check_infeasibility(
         invigilator_list=invigilator_list,
         shift_dict=active_shifts,
         overlap_pairs=overlap_pairs,
-        busy_tuples=effective_busy,
-        fatigue_threshold_k=fatigue_threshold_k,
-        fixed_role_assignments=fixed_role_assignments,
+        busy_tuples=busy_tuples,
+        threshold_k=threshold_k,
+        fixed_role=fixed_role,
     )
-    print(f"[Task 2.8] Solver returned {status_name}. Diagnostic report:")
+    print(f" Solver returned {status_name}. Diagnostic report:")
     if diag["fatigue_warning"]:
         print(f"  - [Bottleneck 1 - Fatigue K]: {diag['fatigue_warning']}")
     if diag["density_warning"]:
@@ -342,94 +471,206 @@ def solve_invigilator_assignment(
 
     return None, None, status_name
 
-# DATA LOADER FOR STRUCTURED_OUTPUT
-def load_structured_output(csv_path: str = "data/structured_output.csv") -> Dict[str, Any]:
-    if not os.path.exists(csv_path):
-        raise FileNotFoundError(f"[!] Cannot find file: {csv_path}")
-
-    df = pd.read_csv(csv_path)
-    structured_data = {}
-    for _, row in df.iterrows():
-        section = str(row["section"]).strip()
-        val_str = str(row["value"]).strip()
-
-        # Xử lý trường hợp tập rỗng dạng chuỗi 'set()'
-        if val_str == "set()":
-            structured_data[section] = set()
-            continue
-
-        try:
-            structured_data[section] = ast.literal_eval(val_str)
-        except Exception:
-            structured_data[section] = val_str
-
-    return structured_data
-
 def get_soft_weights(seed_val: int) -> list:
     rng = random.Random(seed_val)
     return [round(rng.uniform(0.5, 2.0), 2) for _ in range(3)]
 
+
+def evaluate_different_weight(
+    invigilator_list: List[str],
+    shift_dict: Dict[str, dict],
+    overlap_pairs: List[Tuple[str, str]],
+    busy_tuples: Set[Tuple[str, str]],
+    preference_dict: Dict[str, str],
+    weights: List[float],
+    threshold_k: int,
+    time_limit_sec: int,
+    relative_gap_limit: float,
+    fixed_role: Set[Tuple[str, str]],
+    fixed_role_overlaps: List[Tuple[str, str]],
+) -> List[Dict[str, Any]]:
+    scenes = [("baseline", list(weights))]
+    for weight_index, weight_name in enumerate(("location", "fatigue", "late")):
+        for scenario, multiplier in (("low", 0.5), ("high", 2.0)):
+            scenario_weights = list(weights)
+            scenario_weights[weight_index] = round(
+                scenario_weights[weight_index] * multiplier, 2
+            )
+            scenes.append((f"{weight_name}_{scenario}", scenario_weights))
+
+    sensitivity_results = []
+    for scenario, scenario_weights in scenes:
+        _, solve_info, status = solver(
+            invigilator_list=invigilator_list,
+            shift_dict=shift_dict,
+            overlap_pairs=overlap_pairs,
+            busy_tuples=busy_tuples,
+            preference_dict=preference_dict,
+            weights = scenario_weights,
+            threshold_k = threshold_k,
+            time_limit_sec = min(time_limit_sec, 10),
+            relative_gap_limit = relative_gap_limit,
+            num_search_workers = 8,   # Setup số luồng xử lí song song của solver
+            fixed_role = fixed_role,
+            fixed_role_overlaps = fixed_role_overlaps,
+        )
+        result = {
+            "scenario": scenario,
+            "weights": scenario_weights,
+            "status": status,
+        }
+        if solve_info is not None:
+            result.update({
+                "objective_value": solve_info["objective_value"],
+                "achieved_max_load": solve_info["achieved_max_load"],
+                "penalties": solve_info["penalties"],
+            })
+        sensitivity_results.append(result)
+
+    return sensitivity_results
+
+
 def main(
     seed: int,
-    structured_path: str = "data/structured_output.csv",
+    path: str = "data/processed_data.csv",
+    parameter_path: str = "m2_ilp/parameters_result.json",
     time_limit_sec: int = 120,
     relative_gap_limit: float = 0.02,
+    run_sensitivity: bool = True,
 ) -> Tuple[Optional[pd.DataFrame], Optional[Dict[str, Any]], str]:
-    
-    random_generator = random.Random(seed)
-
     weights = get_soft_weights(seed)
     print(f"[*] weights  : weight_loc={weights[0]}, weight_fatigue={weights[1]}, weight_late={weights[2]}")
 
-    # 2. LOAD STRUCTURED_OUTPUT.CSV
-    print(f"[*] Đang nạp dữ liệu từ: {structured_path}")
-    structured_data = load_structured_output(structured_path)
+    #LOAD PARAMETER FROM parameters_result.json AND SETUP fixed_role
+    print(f"[*] Đang nạp tham số toán học từ: {parameter_path}")
+    with open(parameter_path, "r", encoding="utf-8") as file:
+        structured_data = json.load(file)
 
-    invigilators = [str(i) for i in structured_data.get("invigilators", [])]  #["CB001", "CB002", ...]
-    shift_dict = {str(k): dict(v) for k, v in structured_data.get("shifts", {}).items()}   #{"20260518_1": {"capacity": 5,"campus": "CS1","is_late": False},"20260518_5": {"capacity": 2,"campus": "CS1","is_late": True},...}
-    overlap_pairs = [tuple(pair) for pair in structured_data.get("overlap_pairs", [])]  #[("20260523_3", "20260523_4"),("20260523_3", "20260523_5"),...]
-    preferences = {str(k): str(v) for k, v in structured_data.get("preferences", {}).items()}   #{"CB001": "CS1","CB002": "BOTH","CB003": "CS2",...}
-    fatigue_k = 10  # Threshokd K = 10
+    invigilators = [str(i) for i in structured_data["sets"]["invigilators"]]    #Tập CBCT
+    parameter = structured_data["parameters"]                            #contain thuộc tính parameter của model
+    mapping_campus = {"Campus 1": "CS1", "Campus 2": "CS2"}
+    shift_dict = {}
 
-    # 3. BUSY LIST
-    # raw_busy = structured_data.get("busy_tuples", set())
-    # if raw_busy and len(raw_busy) > 0:
-    #     simulated_busy = set(tuple(b) for b in raw_busy)
-    # else:
-        # Generate busy list with safe probability (3% - 5%)
-    simulated_busy = get_busy_list(
-        invigilators=invigilators,
+    for sessionID in structured_data["sets"]["sessions"]:
+        sessionID = str(sessionID)
+        campuses = {
+            mapping_campus[campus]
+            for campus in parameter["campuses_by_session"].get(sessionID, [])
+            if campus in mapping_campus
+        }
+        shift_dict[sessionID] = {
+            "capacity": int(parameter["capacity"][sessionID]),
+            "campuses": sorted(campuses),
+            "is_late": bool(parameter["late_shift"].get(sessionID, 0)),
+            "date": parameter["date"][sessionID],
+            "start_time": parameter["start_time"][sessionID],
+            "end_time": parameter["end_time"][sessionID],
+        }
+        #ex: {
+            # '20260518_5': {
+            #     'capacity': 2,
+            #     'campuses': ['CS1'],
+            #     'is_late': True,
+            #     'date': '2026-05-18',
+            #     'start_time': '18:15',
+            #     'end_time': '20:45'
+            # },
+            # '20260608_1': {
+            #     'capacity': 2,
+            #     'campuses': ['CS1', 'CS2'],  # Ca thi đồng thời tại cả 2 cơ sở
+            #     'is_late': False,
+            #     'date': '2026-06-08',
+            #     'start_time': '07:00',
+            #     'end_time': '09:30'
+            # }
+    
+    overlap_pairs = [tuple(pair) for pair in parameter["overlap_pairs"]]
+
+    preferences = {}
+    for invigID, preference in parameter["location_preference"].items():
+        preferences[invigID] = preference
+    # ex: parameter = {
+            # "location_preference": {
+            #     "CB001": "CS1",
+            #     "CB002": "CS2",
+            #     "CB003": "BOTH"
+            # }
+
+    fatigue_k = parameter["fatigue_threshold"]
+
+
+    #LOAD data.csv to get fixed_role
+    print(f"[*] Đang nạp dữ liệu từ: {path}")
+    data = pd.read_csv(path)
+    
+    fixed_role = get_fixed_role(data)
+    fixed_role_overlaps = check_overlap_pairs(
+        data=data,
+        fixed_role=fixed_role,
         shift_dict=shift_dict,
-        random_generator=random_generator,
-        busy_probability=0.03
     )
-
-    # get fixed role assignments nếu có trong file (mặc định để rỗng nếu file không có)
-    raw_fixed = structured_data.get("fixed_role_assignments", set())
-    fixed_role_assignments = set(tuple(f) for f in raw_fixed) if raw_fixed else set()
 
     print(f"[*] Quantity of CBCT  : {len(invigilators)}")
     print(f"[*] Quantity of shifts: {len(shift_dict)}")
     print(f"[*] Quantity of overlaps   : {len(overlap_pairs)}")
-    print(f"[*] Số phân công cố định  : {len(fixed_role_assignments)} (Thư ký & Trưởng HĐ)")
-    print(f"[*] Số busy generated Seed: {len(simulated_busy)}")
+    print(f"[*] Số phân công cố định  : {len(fixed_role)} (Thư ký & Trưởng HĐ)")
 
     # -------------------------------------------------------------------------
     # 4. SOLVER
     # -------------------------------------------------------------------------
-    assigned_df, solve_info, status = solve_invigilator_assignment(
-        invigilator_list=invigilators,
-        shift_dict=shift_dict,
-        overlap_pairs=overlap_pairs,
-        busy_tuples=simulated_busy, 
-        preference_dict=preferences,
-        weights=weights,
-        fatigue_threshold_k=fatigue_k,
-        time_limit_sec=time_limit_sec,
-        relative_gap_limit=relative_gap_limit,
-        num_search_workers=8,
-        fixed_role_assignments=fixed_role_assignments,
-    )
+    busy_probabilities = [0.6, 0.2, 0.1]
+    assigned_df = None
+    solve_info = None
+    status = "INFEASIBLE"
+    simulated_busy = set()
+    for attempt, busy_probability in enumerate(busy_probabilities, start=1):
+        simulated_busy = get_busy_list(
+            invigilators=invigilators,
+            shift_dict=shift_dict,
+            random_generator=random.Random(seed),
+            busy_probability=busy_probability,
+        )
+        print(
+            f"[*] Solve attempt {attempt}/{len(busy_probabilities)} "
+            f"with busy_probability={busy_probability:.0%}: {len(simulated_busy)} busy pairs"
+        )
+        assigned_df, solve_info, status = solver(
+            invigilator_list=invigilators,      #list CBCT
+            shift_dict=shift_dict,              #
+            overlap_pairs=overlap_pairs,
+            busy_tuples=simulated_busy,
+            preference_dict=preferences,
+            weights=weights,
+            threshold_k=fatigue_k,
+            time_limit_sec=time_limit_sec,
+            relative_gap_limit=relative_gap_limit,
+            num_search_workers=8,
+            fixed_role=fixed_role,
+            fixed_role_overlaps=fixed_role_overlaps,
+        )
+        if status != "INFEASIBLE":
+            break
+        if attempt < len(busy_probabilities):
+            print(" Infeasible with simulated busy pairs; retrying with a lower probability.")
+
+    # if muốn test các scenario với weights khác nhau
+    if run_sensitivity and status in ("OPTIMAL", "FEASIBLE"):
+        print("[*] Comparing soft-constraint weights with the same busy set")
+        sensitivity_results = evaluate_different_weight(
+            invigilator_list=invigilators,
+            shift_dict=shift_dict,
+            overlap_pairs=overlap_pairs,
+            busy_tuples=simulated_busy,
+            preference_dict=preferences,
+            weights=weights,
+            threshold_k=fatigue_k,
+            time_limit_sec=time_limit_sec,
+            relative_gap_limit=relative_gap_limit,
+            fixed_role=fixed_role,
+            fixed_role_overlaps=fixed_role_overlaps,
+        )
+        solve_info["weight_sensitivity"] = sensitivity_results
+        print(pd.DataFrame(sensitivity_results).to_string(index=False))
 
     # 5. RESULT
     print("-------------------------------------------------------------------")
@@ -447,9 +688,10 @@ def main(
         print("\n[*] First 5 samples after processed Solver:")
         print(assigned_df.head(5).to_string(index=False))
     else:
-        print("[!] INFEASIBLE OR TIMEOUT")
+        print(f"[!] Solver did not return a verified schedule: {status}")
 
     return assigned_df, solve_info, status
+
 
 if __name__ == "__main__":
     with open("data/seed.txt", "r", encoding="utf-8") as f:
