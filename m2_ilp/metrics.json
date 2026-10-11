@@ -1,0 +1,5 @@
+{
+  "max_load": 10,
+  "baseline_max_load": 16,
+  "beats_baseline": true
+}
