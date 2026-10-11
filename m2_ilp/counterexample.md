@@ -1,6 +1,7 @@
 # Requirement 2.10 — A plausible wrong model and a concrete counterexample
 
 ## Deliberately incorrect choice
+A possible mistake is assuming that the availability constraint is already enough to prevent scheduling conflicts. Since each invigilator is checked for availability in every session, we might think the overlap constraint is unnecessary. However, being available for two sessions individually doesn't mean the invigilator can attend both when their times overlap.
 
 Remove the **no-double-booking constraint** from the binary assignment model while retaining all other hard constraints. The original rule from Task 2.4 is
 
