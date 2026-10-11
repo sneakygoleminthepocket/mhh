@@ -7,6 +7,7 @@ import json
 import platform
 import tempfile
 import time
+from itertools import product
 from pathlib import Path
 from typing import Any
 
@@ -141,7 +142,7 @@ def _render_markdown(data: dict[str, Any]) -> str:
     else:
         conclusion = "The ILP maximum workload matched the baseline."
 
-    return f"""## Task 2.9 — Performance results
+    return f"""# Task 2.9 — Performance results
 
 | Run setting | Value |
 | --- | ---: |
@@ -180,11 +181,94 @@ fatigue excess: {solver["penalties"]["fatigue_excess"]}; late assignments:
 """
 
 
+def export_schedule_and_metrics(
+    *,
+    assigned: pd.DataFrame,
+    invigilators: list[str],
+    sessions: list[str],
+    solve_info: dict[str, Any],
+    baseline_workloads: pd.Series,
+    schedule_path: Path,
+    metrics_path: Path,
+) -> dict[str, Any]:
+    """Write the binary invigilator/session solution and fairness metrics."""
+
+    required_columns = {"Invigilator ID", "Session ID"}
+    missing_columns = required_columns - set(assigned.columns)
+    if missing_columns:
+        raise ValueError(f"Solver assignments are missing columns: {sorted(missing_columns)}")
+
+    invigilator_ids = [str(value) for value in invigilators]
+    session_ids = [str(value) for value in sessions]
+    if len(set(invigilator_ids)) != len(invigilator_ids):
+        raise ValueError("Invigilator IDs must be unique.")
+    if len(set(session_ids)) != len(session_ids):
+        raise ValueError("Session IDs must be unique.")
+
+    assigned_pairs = [
+        (str(invigilator_id).strip(), str(session_id).strip())
+        for invigilator_id, session_id in assigned[
+            ["Invigilator ID", "Session ID"]
+        ].itertuples(index=False, name=None)
+    ]
+    if len(assigned_pairs) != len(set(assigned_pairs)):
+        raise ValueError("Solver assignments contain duplicate invigilator/session pairs.")
+
+    allowed_pairs = set(product(invigilator_ids, session_ids))
+    unexpected_pairs = set(assigned_pairs) - allowed_pairs
+    if unexpected_pairs:
+        raise ValueError(f"Solver assignments contain unknown pairs: {sorted(unexpected_pairs)[:5]}")
+
+    assigned_set = set(assigned_pairs)
+    schedule = pd.DataFrame(
+        (
+            {
+                "invigilator_id": invigilator_id,
+                "session_id": session_id,
+                "assigned": int((invigilator_id, session_id) in assigned_set),
+            }
+            for invigilator_id, session_id in product(invigilator_ids, session_ids)
+        ),
+        columns=["invigilator_id", "session_id", "assigned"],
+    )
+    optimized_workloads = pd.Series(solve_info["workloads"], dtype=int)
+    optimized_workloads = optimized_workloads.reindex(invigilator_ids, fill_value=0)
+    if int(schedule["assigned"].sum()) != len(assigned_pairs):
+        raise ValueError("Exported schedule does not preserve the solver's assignment count.")
+    if not optimized_workloads.empty and int(optimized_workloads.max()) != int(
+        solve_info["achieved_max_load"]
+    ):
+        raise ValueError("Solver max-load metric does not match its workload values.")
+
+    metrics = {
+        "max_load": int(optimized_workloads.max()) if not optimized_workloads.empty else 0,
+        "baseline_max_load": (
+            int(baseline_workloads.max()) if not baseline_workloads.empty else 0
+        ),
+        "beats_baseline": (
+            int(optimized_workloads.max()) < int(baseline_workloads.max())
+            if not optimized_workloads.empty and not baseline_workloads.empty
+            else False
+        ),
+    }
+
+    schedule_path.parent.mkdir(parents=True, exist_ok=True)
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    schedule.to_csv(schedule_path, index=False)
+    metrics_path.write_text(
+        json.dumps(metrics, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return metrics
+
+
 def analyze(
     seed: int,
     data_path: Path,
     output_path: Path,
     markdown_output_path: Path,
+    schedule_output_path: Path,
+    metrics_output_path: Path,
     time_limit_sec: int = 120,
     relative_gap_limit: float = 0.02,
 ) -> dict[str, Any]:
@@ -226,6 +310,15 @@ def analyze(
         raise RuntimeError(f"Task 2.9 requires a feasible verified schedule; solver status was {status}.")
     if not solve_info.get("verification", {}).get("valid", False):
         raise RuntimeError("Task 2.9 cannot report an invalid solver schedule.")
+    solver_metrics = export_schedule_and_metrics(
+        assigned=assigned,
+        invigilators=invigilators,
+        sessions=parameters["sets"]["sessions"],
+        solve_info=solve_info,
+        baseline_workloads=baseline,
+        schedule_path=schedule_output_path.resolve(),
+        metrics_path=metrics_output_path.resolve(),
+    )
     optimized = (
         pd.Series(solve_info["workloads"], dtype=int)
         .reindex(invigilators, fill_value=0)
@@ -255,8 +348,11 @@ def analyze(
         "status": status,
         "data_file": output_path,
         "markdown_file": markdown_output_path,
+        "schedule_file": schedule_output_path,
+        "metrics_file": metrics_output_path,
         "baseline_max": int(baseline.max()),
         "ilp_max": int(optimized.max()),
+        "beats_baseline": solver_metrics["beats_baseline"],
         "elapsed_seconds": elapsed_seconds,
     }
 
@@ -279,6 +375,18 @@ def main() -> None:
         default=PROJECT_ROOT / "m2_ilp" / "task_2_9_results.md",
         help="path for a Markdown section ready to paste into the report",
     )
+    parser.add_argument(
+        "--schedule-output",
+        type=Path,
+        default=PROJECT_ROOT / "m2_ilp" / "schedule.csv",
+        help="path for the binary invigilator/session assignment CSV",
+    )
+    parser.add_argument(
+        "--metrics-output",
+        type=Path,
+        default=PROJECT_ROOT / "m2_ilp" / "metrics.json",
+        help="path for baseline fairness metrics JSON",
+    )
     parser.add_argument("--time-limit-sec", type=int, default=120)
     parser.add_argument("--relative-gap-limit", type=float, default=0.02)
     arguments = parser.parse_args()
@@ -296,14 +404,19 @@ def main() -> None:
         data_path=arguments.data,
         output_path=arguments.output,
         markdown_output_path=arguments.markdown_output,
+        schedule_output_path=arguments.schedule_output,
+        metrics_output_path=arguments.metrics_output,
         time_limit_sec=arguments.time_limit_sec,
         relative_gap_limit=arguments.relative_gap_limit,
     )
     print(
         f"JSON results written to {result['data_file']}\n"
         f"Markdown section written to {result['markdown_file']}\n"
+        f"Schedule written to {result['schedule_file']}\n"
+        f"Metrics written to {result['metrics_file']}\n"
         f"Status: {result['status']}; baseline max: {result['baseline_max']}; "
-        f"ILP max: {result['ilp_max']}; elapsed: {result['elapsed_seconds']:.3f}s"
+        f"ILP max: {result['ilp_max']}; beats baseline: {result['beats_baseline']}; "
+        f"elapsed: {result['elapsed_seconds']:.3f}s"
     )
 
 
