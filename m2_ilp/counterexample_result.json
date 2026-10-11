@@ -1,0 +1,33 @@
+{
+  "requirement": "2.10",
+  "source": "data/processed_data.csv",
+  "session_id": "20260518_5",
+  "date": "2026-05-18",
+  "campus": "Campus 1",
+  "start_time": "18:15",
+  "end_time": "20:45",
+  "required_cbct": 2,
+  "staff_from_data": [
+    "CB001",
+    "CB002"
+  ],
+  "seed": 2035395110,
+  "busy_probability": 0.2,
+  "available_in_slice": {
+    "CB001": true,
+    "CB002": true
+  },
+  "wrong_rule": "sum(x[i,session]) <= required_cbct",
+  "correct_rule": "sum(x[i,session]) == required_cbct",
+  "wrong_model_feasible_count": 4,
+  "correct_model_feasible_count": 1,
+  "wrong_model_witness": {
+    "CB001": 1,
+    "CB002": 0
+  },
+  "checks": {
+    "wrong_capacity_satisfied": true,
+    "availability_satisfied": true,
+    "correct_capacity_satisfied": false
+  }
+}
