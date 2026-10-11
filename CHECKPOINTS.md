@@ -16,7 +16,7 @@
     - 2550059 Nguyễn Minh Hoàng: reviewed code and suggested changes to be made.
     - 2550250 Trần Đức Vinh: wrote down rules to translate logic into LP constraints in markdown; encoded CNF of toy instance into LP constraints in Python.
 
-# week-03 (21-27 Sep)
+## week-03 (21-27 Sep)
 - Progress: defined the types and meanings for the variables; defined soft constraints as well as the objective function.
 - Per member: 
     - 2550010 Lê Xuân Hoàng Bách: defined soft constraints and objective function.
@@ -24,10 +24,20 @@
     - 2550060 Nguyễn Ngọc Minh Hoàng: added `data_process.py` as a standalone version for the data preprocessing task.
 
 
-# week-04 (28 Sep - 4 Oct)
+## week-04 (28 Sep - 4 Oct)
 - Progress: extracted data, parameters and generated necessary synthetic data; built a prototype for the solver and will update if received new info from the forum.
 - Per member: 
     - 2550010 Lê Xuân Hoàng Bách: reviewed code and pull requests.
     - 2550060 Nguyễn Ngọc Minh Hoàng: Python script for data processing and generating synthetic preferences.
     - 2550059 Nguyễn Minh Hoàng: prototype for the solver; reviewed code and pull requests.
     - 2550250 Trần Đức Vinh: extracted sets and parameters of the problem.
+
+
+## week-05 (5-11 Oct)
+- Progress: measured performance, compared against the baseline schedule; provided counter-example; generating output files and finishing up the module. 
+- Per member: 
+    - 2550010 Lê Xuân Hoàng Bách: reviewed code and pull requests.
+    - 2550229 Lê Huỳnh Thuận: introduced counter-example (wrong model).
+    - 2550060 Nguyễn Ngọc Minh Hoàng: provided performance measurement and baseline comparison; output deliverables.
+    - 2550059 Nguyễn Minh Hoàng: update solver; tuning and verifying solution.
+    - 2550250 Trần Đức Vinh: reviewed module work.
