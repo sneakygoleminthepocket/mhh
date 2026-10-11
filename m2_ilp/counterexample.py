@@ -1,75 +1,101 @@
-"""Req 2.10: show why omitting the overlap rule is wrong (toy example).
-Run from the repository root: python m2_ilp/counterexample.py
-"""
+#req 2.10, showing wrong capacity with a real data slice
+#run it from repo root: python m2_ilp/counterexample.py
 
+import csv
+import json
+import random
 from itertools import product
 from pathlib import Path
-import json
 
-STAFF = ("CB001", "CB002")
-SESSIONS = {
-    "TOY_A": {"date": "2026-06-01", "start": "09:30", "end": "12:00", "campus": "Campus 1", "capacity": 1},
-    "TOY_B": {"date": "2026-06-01", "start": "10:00", "end": "12:30", "campus": "Campus 2", "capacity": 1},
+ROOT = Path(__file__).resolve().parents[1]
+DATA_FILE = ROOT / "data" / "processed_data.csv"
+SEED_FILE = ROOT / "data" / "seed.txt"
+SESSION_ID = "20260518_5"  #take this session from processed_data.csv
+BUSY_PROBABILITY = 0.20  #same 20% busy case that solver worked
+
+#only take CBCT rows, other roles not count as CBCT
+with DATA_FILE.open(encoding="utf-8-sig", newline="") as file:
+    rows = [row for row in csv.DictReader(file) if row["Roles"].strip().endswith("_CBCT")]
+
+staff = sorted({row["Invigilator ID"].strip() for row in rows})
+sessions = sorted({row["Session ID"].strip() for row in rows})
+slice_rows = [row for row in rows if row["Session ID"].strip() == SESSION_ID]
+if not slice_rows:
+    raise ValueError(f"Session {SESSION_ID} not found in processed data")
+
+people = sorted({row["Invigilator ID"].strip() for row in slice_rows})
+capacity = len(slice_rows)
+assert capacity == 2 and len(people) == 2, "Expected a real two-person CBCT session"
+
+#make busy pairs with team seed, use full list same as solver
+seed = int(SEED_FILE.read_text(encoding="utf-8").strip())
+rng = random.Random(seed)
+busy = {
+    (i, j)
+    for i in staff
+    for j in sessions
+    if rng.random() < BUSY_PROBABILITY
 }
-BUSY = {("CB002", "TOY_A"), ("CB002", "TOY_B")}
-PAIRS = [(i, j) for i in STAFF for j in SESSIONS]
+assert all((i, SESSION_ID) not in busy for i in people), "Chosen staff are busy; choose another slice"
 
-# The two sessions overlap: both take place on the same day, 10:00–12:00.
-a, b = SESSIONS["TOY_A"], SESSIONS["TOY_B"]
-assert a["date"] == b["date"] and a["start"] < b["end"] and b["start"] < a["end"]
+#wrong one only check upper limit, so missing staff can still pass
+def wrong_capacity_ok(x):
+    return sum(x[i] for i in people) <= capacity
 
 
-def capacity_ok(x):
-    return all(sum(x[i, j] for i in STAFF) == SESSIONS[j]["capacity"] for j in SESSIONS)
+def correct_capacity_ok(x):
+    return sum(x[i] for i in people) == capacity
 
 
 def availability_ok(x):
-    return all(x[i, j] == 0 for i, j in BUSY)
+    return all(x[i] == 0 for i in people if (i, SESSION_ID) in busy)
 
 
-def overlap_ok(x):
-    return all(x[i, "TOY_A"] + x[i, "TOY_B"] <= 1 for i in STAFF)
+wrong_count = correct_count = 0
+for bits in product((0, 1), repeat=len(people)):
+    x = dict(zip(people, bits))
+    if availability_ok(x) and wrong_capacity_ok(x):
+        wrong_count += 1
+    if availability_ok(x) and correct_capacity_ok(x):
+        correct_count += 1
 
-
-# Enumerate all 2^4 = 16 binary schedules; no solver or randomness needed.
-wrong, correct = [], []
-for bits in product((0, 1), repeat=len(PAIRS)):
-    x = dict(zip(PAIRS, bits))
-    if not capacity_ok(x) or not availability_ok(x):
-        continue
-    wrong.append(x)          # Wrong model: overlap rule omitted.
-    if overlap_ok(x):
-        correct.append(x)    # Correct model: overlap rule restored.
-
-assert len(wrong) == 1 and len(correct) == 0
-x = wrong[0]
-violations = [
-    {"invigilator": i, "first": "TOY_A", "second": "TOY_B", "lhs": x[i, "TOY_A"] + x[i, "TOY_B"], "rhs": 1}
-    for i in STAFF if x[i, "TOY_A"] + x[i, "TOY_B"] > 1
-]
+#assign 1 person only, wrong model say ok but actually need 2
+witness = {people[0]: 1, people[1]: 0}
+assert wrong_count == 4 and correct_count == 1
+assert availability_ok(witness) and wrong_capacity_ok(witness)
+assert not correct_capacity_ok(witness)
 
 result = {
     "requirement": "2.10",
-    "dataset_type": "constructed toy instance (not extracted from processed_data.csv)",
-    "incorrect_choice": "omit no-double-booking constraints for overlapping sessions",
-    "staff": list(STAFF), "sessions": SESSIONS,
-    "unavailable_pairs": [{"invigilator": i, "session": j} for i, j in sorted(BUSY)],
-    "wrong_model_feasible_count": len(wrong),
-    "correct_model_feasible_count": len(correct),
-    "wrong_model_witness": [
-        {"invigilator": i, "session": j, "x": x[i, j]} for i, j in PAIRS if x[i, j] == 1
-    ],
-    "checks": {"capacity_satisfied": capacity_ok(x),
-               "availability_satisfied": availability_ok(x),
-               "no_double_booking_satisfied": overlap_ok(x)},
-    "violations": violations,
+    "source": "data/processed_data.csv",
+    "session_id": SESSION_ID,
+    "date": slice_rows[0]["Date"],
+    "campus": slice_rows[0]["Campus"],
+    "start_time": slice_rows[0]["Start time"],
+    "end_time": slice_rows[0]["End time"],
+    "required_cbct": capacity,
+    "staff_from_data": people,
+    "seed": seed,
+    "busy_probability": BUSY_PROBABILITY,
+    "available_in_slice": {i: (i, SESSION_ID) not in busy for i in people},
+    "wrong_rule": "sum(x[i,session]) <= required_cbct",
+    "correct_rule": "sum(x[i,session]) == required_cbct",
+    "wrong_model_feasible_count": wrong_count,
+    "correct_model_feasible_count": correct_count,
+    "wrong_model_witness": witness,
+    "checks": {
+        "wrong_capacity_satisfied": wrong_capacity_ok(witness),
+        "availability_satisfied": availability_ok(witness),
+        "correct_capacity_satisfied": correct_capacity_ok(witness),
+    },
 }
 
 output = Path(__file__).with_name("counterexample_result.json")
 output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-print(f"Wrong model feasible: {len(wrong)}; correct model feasible: {len(correct)}")
-print("Wrong-model assignment:", [(i, j) for i, j in PAIRS if x[i, j] == 1])
-print("Capacity OK:", capacity_ok(x), "| Availability OK:", availability_ok(x))
-for v in violations:
-    print(f'INVALID: x[{v["invigilator"]},{v["first"]}] + x[{v["invigilator"]},{v["second"]}] = {v["lhs"]} > {v["rhs"]}')
+print(f"Real session: {SESSION_ID}, required CBCT: {capacity}, staff: {people}")
+print(f"Wrong model feasible: {wrong_count}; correct model feasible: {correct_count}")
+print(f"Invalid witness: {witness} (assigned {sum(witness.values())}, required {capacity})")
+print("Availability OK:", availability_ok(witness))
+print("Wrong capacity OK:", wrong_capacity_ok(witness))
+print("Correct capacity OK:", correct_capacity_ok(witness), "(intentional violation)")
 print("Saved:", output)

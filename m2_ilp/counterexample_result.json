@@ -1,63 +1,33 @@
 {
   "requirement": "2.10",
-  "dataset_type": "constructed toy instance (not extracted from processed_data.csv)",
-  "incorrect_choice": "omit no-double-booking constraints for overlapping sessions",
-  "staff": [
+  "source": "data/processed_data.csv",
+  "session_id": "20260518_5",
+  "date": "2026-05-18",
+  "campus": "Campus 1",
+  "start_time": "18:15",
+  "end_time": "20:45",
+  "required_cbct": 2,
+  "staff_from_data": [
     "CB001",
     "CB002"
   ],
-  "sessions": {
-    "TOY_A": {
-      "date": "2026-06-01",
-      "start": "09:30",
-      "end": "12:00",
-      "campus": "Campus 1",
-      "capacity": 1
-    },
-    "TOY_B": {
-      "date": "2026-06-01",
-      "start": "10:00",
-      "end": "12:30",
-      "campus": "Campus 2",
-      "capacity": 1
-    }
+  "seed": 2035395110,
+  "busy_probability": 0.2,
+  "available_in_slice": {
+    "CB001": true,
+    "CB002": true
   },
-  "unavailable_pairs": [
-    {
-      "invigilator": "CB002",
-      "session": "TOY_A"
-    },
-    {
-      "invigilator": "CB002",
-      "session": "TOY_B"
-    }
-  ],
-  "wrong_model_feasible_count": 1,
-  "correct_model_feasible_count": 0,
-  "wrong_model_witness": [
-    {
-      "invigilator": "CB001",
-      "session": "TOY_A",
-      "x": 1
-    },
-    {
-      "invigilator": "CB001",
-      "session": "TOY_B",
-      "x": 1
-    }
-  ],
+  "wrong_rule": "sum(x[i,session]) <= required_cbct",
+  "correct_rule": "sum(x[i,session]) == required_cbct",
+  "wrong_model_feasible_count": 4,
+  "correct_model_feasible_count": 1,
+  "wrong_model_witness": {
+    "CB001": 1,
+    "CB002": 0
+  },
   "checks": {
-    "capacity_satisfied": true,
+    "wrong_capacity_satisfied": true,
     "availability_satisfied": true,
-    "no_double_booking_satisfied": false
-  },
-  "violations": [
-    {
-      "invigilator": "CB001",
-      "first": "TOY_A",
-      "second": "TOY_B",
-      "lhs": 2,
-      "rhs": 1
-    }
-  ]
+    "correct_capacity_satisfied": false
+  }
 }

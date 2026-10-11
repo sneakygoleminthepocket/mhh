@@ -1,58 +1,62 @@
-# Requirement 2.10 — A plausible wrong model and a concrete counterexample
+# Requirement 2.10 — Wrong capacity model on a real data slice
 
-## Deliberately incorrect choice
-A possible mistake is assuming that the availability constraint is already enough to prevent scheduling conflicts. Since each invigilator is checked for availability in every session, we might think the overlap constraint is unnecessary. However, being available for two sessions individually doesn't mean the invigilator can attend both when their times overlap.
+## Plausible mistake
 
-Remove the **no-double-booking constraint** from the binary assignment model while retaining all other hard constraints. The original rule from Task 2.4 is
+In scheduling, *capacity* often means a maximum number of people allowed. A modeler might therefore write an **at-most** constraint for the required CBCT staff count:
 
-$$
- x_{ij}+x_{ik}\le 1 \quad \text{for each invigilator }i\text{ and overlapping sessions }j,k.
-$$
+\[
+\sum_{i\in I} x_{ij} \le q_j \qquad \text{(wrong model)}.
+\]
 
-The wrong model retains binary variables $x_{ij}\in\{0,1\}$, exact CBCT capacity $\sum_i x_{ij}=q_j$, and availability $x_{ij}=0$ whenever $b_{ij}=1$, but **omits** the inequality above.
+But in our assignment, `q_j` is the **required number** of CBCT invigilators, not a ceiling. The correct rule from Task 2.4 is:
 
-## Constructed toy instance (not a claim about the real dataset)
+\[
+\sum_{i\in I} x_{ij} = q_j \qquad \text{(correct model)}.
+\]
 
-Two distinct sessions take place on **1 June 2026** at overlapping times. Each requires one CBCT invigilator.
+The wrong model looks reasonable if `q_j` is misread as a maximum, yet it admits understaffed exam sessions.
 
-| Session ID | Campus | Time | CBCT demand |
-| --- | --- | --- | ---: |
-| `TOY_A` | Campus 1 | 09:30–12:00 | 1 |
-| `TOY_B` | Campus 2 | 10:00–12:30 | 1 |
+## Slice extracted from `data/processed_data.csv`
 
-There are two invigilators, `CB001` and `CB002`. `CB002` is unavailable for both sessions, while `CB001` is available for both. The times intersect from 10:00 to 12:00.
+The checker reads the actual CBCT rows (`Roles` ending in `_CBCT`) for session **`20260518_5`**:
 
-## Concrete schedule permitted by the wrong model
+| Field | Value from dataset |
+| --- | --- |
+| Date | 2026-05-18 |
+| Campus | Campus 1 |
+| Time | 18:15–20:45 |
+| Required CBCT staff (`q_j`) | 2 |
+| Recorded CBCT staff | CB001, CB002 |
 
-| Invigilator | `TOY_A` | `TOY_B` |
-| --- | ---: | ---: |
-| `CB001` | **1** | **1** |
-| `CB002` | 0 | 0 |
+No invented sessions or staff are used. The checker also reads `data/seed.txt` and recreates the team's 20% seeded busy scenario for **all** 73 CBCT staff and 54 active sessions before checking the slice. Both CB001 and CB002 are available in this scenario. This scenario is the one used by our successful solver run; the actual dataset itself does not provide an observed busy matrix.
 
-This satisfies both *retained* hard-constraint families:
+## Invalid schedule the wrong model admits
 
-- **Capacity:** $x_{\mathrm{CB001},A}+x_{\mathrm{CB002},A}=1$ and $x_{\mathrm{CB001},B}+x_{\mathrm{CB002},B}=1$.
-- **Availability:** $x_{\mathrm{CB002},A}=x_{\mathrm{CB002},B}=0$.
+Assign only CB001 to this session:
 
-But it violates the *omitted* no-overlap rule:
+| Invigilator | Assignment `x` |
+| --- | ---: |
+| CB001 | **1** |
+| CB002 | **0** |
 
-$$
-\underbrace{x_{\mathrm{CB001},A}}_{1}+
-\underbrace{x_{\mathrm{CB001},B}}_{1}=2>1.
-$$
+The wrong constraint accepts this schedule because \(1+0\le 2\). Availability is satisfied because CB001 is not busy in the seeded scenario. The no-overlap rule is vacuously satisfied because the slice has one session.
 
-Thus `CB001` is assigned to two campuses at the same time. The wrong model admits a schedule that cannot be performed. Restoring the overlap rule makes this particular toy instance **infeasible**, because `CB002` is unavailable and `CB001` cannot cover both overlapping sessions. The correct response is to report infeasibility, not silently double-book someone.
+However, the original exact-capacity requirement is violated:
 
-## Reproducible check
+\[
+\underbrace{x_{\mathrm{CB001},j}+x_{\mathrm{CB002},j}}_{1+0=1}\ne q_j=2.
+\]
 
-From the repository root, run:
+This schedule leaves **one required CBCT position unfilled** and is therefore invalid. We have changed only the capacity constraint in the example, not the rest of the scheduling logic.
+
+## Reproducible verification
+
+From the repository root:
 
 ```bash
 python m2_ilp/counterexample.py
 ```
 
-The script enumerates all $2^{2\times 2}=16$ possible binary assignment vectors and checks capacity and availability first, then compares feasibility **without** and **with** the overlap constraint. It produces `m2_ilp/counterexample_result.json` deterministically, with no random choices and no solver dependency.
+The script enumerates the four binary assignments of CB001 and CB002 for this real session. It finds **four schedules** accepted by the wrong at-most model and **one** accepted by the correct exact-capacity model. The one-person schedule is accepted only by the wrong model. The resulting JSON file is regenerated deterministically from the committed dataset and team seed.
 
-**Verified result:** One feasible schedule under the wrong model; zero feasible schedules under the correct model. The wrong schedule satisfies capacity and availability but fails no-double-booking (`2 > 1`).
-
-**Scope:** This is an explicit toy demonstration for Task 2.10, not an observed violation in the real dataset or a claim that the production solver omits the rule. The production `solver.py` already includes the overlap constraint. On the provided processed dataset, no two *distinct* CBCT session IDs overlap; a constructed instance is used so the modeling error is observable.
+This is a **real-data slice demonstration**, not a claim that the production `solver.py` currently has this bug. The production model correctly uses capacity equality. Other sessions and their constraints are outside this intentionally small slice.
