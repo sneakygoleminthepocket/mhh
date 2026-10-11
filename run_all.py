@@ -17,6 +17,9 @@ sys.path.append(str(Path(__file__).resolve().parent))
 
 
 from m1_logic.sat_check import main as m1_main
+from m2_ilp.solver import main as m2_solver
+from m2_ilp.performance_analysis import main as m2_analysis
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -28,7 +31,8 @@ def main():
     if a.stage in ("all", "m1"):
         m1_main(a.seed)
     if a.stage in ("all", "m2"):
-        pass  # TODO: m2_ilp    -> build & solve the seeded ILP, report fairness vs baseline
+        m2_solver(a.seed)
+        m2_analysis()
     if a.stage in ("all", "m3"):
         pass  # TODO: m3_automata-> load DFAs, product/minimization, regular->ILP, pumping
     if a.stage in ("all", "m4"):

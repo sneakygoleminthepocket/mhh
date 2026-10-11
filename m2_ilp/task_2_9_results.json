@@ -23,7 +23,7 @@
     "schedule_valid": true
   },
   "runtime": {
-    "end_to_end_seconds": 4.582675800003926,
+    "end_to_end_seconds": 0.9942562999785878,
     "includes_parameter_extraction_data_loading_and_retries": true
   },
   "model": {
@@ -121,11 +121,11 @@
       }
     },
     "optimized": {
-      "minimum": 1,
+      "minimum": 3,
       "maximum": 10,
       "mean": 9.808219178082192,
       "median": 10.0,
-      "population_std": 1.1896532733805585,
+      "population_std": 1.1426661234889164,
       "total_assignments": 716,
       "per_invigilator": {
         "CB001": 10,
@@ -152,7 +152,7 @@
         "CB022": 10,
         "CB023": 10,
         "CB024": 10,
-        "CB025": 5,
+        "CB025": 10,
         "CB026": 10,
         "CB027": 10,
         "CB028": 10,
@@ -168,7 +168,7 @@
         "CB038": 10,
         "CB039": 10,
         "CB040": 10,
-        "CB041": 10,
+        "CB041": 3,
         "CB042": 10,
         "CB043": 10,
         "CB044": 10,
@@ -185,8 +185,8 @@
         "CB055": 10,
         "CB056": 10,
         "CB057": 10,
-        "CB058": 1,
-        "CB059": 10,
+        "CB058": 10,
+        "CB059": 3,
         "CB060": 10,
         "CB061": 10,
         "CB062": 10,
@@ -206,5 +206,5 @@
     "maximum_workload_reduction": 6,
     "maximum_workload_reduction_percent": 37.5
   },
-  "python_version": "3.12.10"
+  "python_version": "3.11.9"
 }

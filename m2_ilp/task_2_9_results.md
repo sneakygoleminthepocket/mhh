@@ -9,7 +9,7 @@
 | Relative gap limit | 2.0% |
 | Search workers | 8 |
 | Soft weights (location, fatigue, late) | 0.93, 1.14, 1.36 |
-| End-to-end runtime | 4.5827 s |
+| End-to-end runtime | 0.9943 s |
 | Schedule validation | passed |
 
 The model has 73 invigilators and 54 sessions,
@@ -24,11 +24,11 @@ environment.
 | --- | ---: | ---: |
 | Invigilators | 73 | 73 |
 | Total assignments | 716 | 716 |
-| Minimum | 2 | 1 |
+| Minimum | 2 | 3 |
 | Maximum | 16 | 10 |
 | Mean | 9.81 | 9.81 |
 | Median | 10.00 | 10.00 |
-| Population standard deviation | 2.34 | 1.19 |
+| Population standard deviation | 2.34 | 1.14 |
 
 The ILP reduced the maximum workload by **6 assignments (37.5%)**. The schedule was validated against capacity, availability, and
 overlap constraints. Location-preference violations: 0;
