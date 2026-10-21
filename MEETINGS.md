@@ -56,3 +56,15 @@
     - Lê Huỳnh Thuận: review pull requests; provide the counter-example (wrong model).
     - Nguyễn Minh Hoàng: review code; tune the solver if needed.
     - Trần Đức Vinh: review code.
+
+
+## 2026-10-21 (week-06)
+- Attendance: All present.
+- Decisions: Split tasks, standardize DFA representations and verify to ensure compatibility during integration.
+- Task split for the coming week (who does what across all four modules):
+
+    - Lê Xuân Hoàng Bách: define temporal rule 2 and 3, implement DFA; test and verify strings and transitions.
+    - Nguyễn Ngọc Minh Hoàng: minimize product DFA; report pre-/post-minimization state counts and Myhill–Nerode justification
+    - Lê Huỳnh Thuận: define temporal rule 1 and build DFA, transition table and acceptance/rejection tests; show bounded M/A count difference is regular; construct counter DFA with states −c…c and trap; Prove exact #M = #A is non-regular by intersecting with M*A* and using the pumping lemma; state the ILP implication.
+    - Nguyễn Minh Hoàng: build the intersection/product of all three DFAs and calculate the product state count.
+    - Trần Đức Vinh: encode minimized DFA acceptance in ILP (or automaton constraint); integrate with M2, re-solve, and compare.
