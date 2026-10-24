@@ -226,3 +226,43 @@ $$
   - Overlap / no-double-booking rule (Module 1)
   - $x_{ij} \in \{0, 1\} \quad \forall i \in I, j \in S$
   - $t \in \mathbb{R}, e_{i} \in \mathbb{R}$
+
+# Module 3 — Schedule encoding and M/A balance
+
+## Task 3.1A: baseline encoding convention
+
+We encode the original baseline assignments from `data/processed_data.csv`,
+including CBCT, Secretary (`Thư ký`), and Chair (`Trưởng HĐ`) roles. We do not
+use Module 2's optimized schedule for this baseline representation because it
+is a reassigned roster rather than the original schedule. Each invigilator has
+one symbol for every calendar day from May 18 through June 13, 2026, inclusive
+(27 symbols), using only `{M, A, N, -}`. Missing dates and dates without an
+included assignment remain in the word; the symbol is `-` only if there is no
+included assignment that day.
+
+When multiple shifts occur on one day, the latest category wins (`N > A > M`).
+This preserves whether a night shift occurred for temporal DFA rules, while
+keeping the required one-symbol-per-day alphabet. It intentionally does not
+preserve the number of sessions on a day: for example, a morning-plus-afternoon
+day and an afternoon-only day both encode as `A`.
+
+## Using the encoding for Task 3.4
+
+For an encoded word $w$, `symbol_counts[i]["M"]` and
+`symbol_counts[i]["A"]` count days whose **final** symbol is `M` or `A`. They
+are day-category totals, not counts of all morning or afternoon sessions that
+may have occurred before a later shift overwrote the symbol. These totals are
+useful for inspecting a schedule's end-of-term balance:
+
+$$
+\#M(w)-\#A(w)
+$$
+
+The bounded-balance DFA for `|\#M-\#A| \le c` must still read the whole word in
+order. It tracks the running difference in states `-c, \ldots, c`, increments
+on `M`, decrements on `A`, and leaves the difference unchanged on `N` or `-`.
+Any transition outside the bound goes to a rejecting trap state. The final
+`symbol_counts` totals alone cannot establish that every prefix stayed within
+the bound; different symbol orders can have equal totals but different
+intermediate differences. Exact `#M = #A` over arbitrary-length strings is a
+separate non-regular condition, as described in the assignment brief.
