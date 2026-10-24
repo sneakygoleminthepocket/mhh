@@ -1,0 +1,26 @@
+{
+  "states": ["q0", "q_after_N", "dead"],
+  "alphabet": ["M", "A", "N", "-"],
+  "start": "q0",
+  "accepting": ["q0"],
+  "transitions": {
+    "q0": {
+      "M": "q0",
+      "A": "q0",
+      "N": "q_after_N",
+      "-": "q0"
+    },
+    "q_after_N": {
+      "M": "dead",
+      "A": "dead",
+      "N": "dead",
+      "-": "q0"
+    },
+    "dead": {
+      "M": "dead",
+      "A": "dead",
+      "N": "dead",
+      "-": "dead"
+    }
+  }
+}
