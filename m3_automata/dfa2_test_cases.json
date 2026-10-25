@@ -1,0 +1,10 @@
+{
+  "cases": [
+    {"name": "no-night-shifts", "string": "M-A-M-", "expected": true},
+    {"name": "night-followed-by-rest", "string": "N-", "expected": true},
+    {"name": "two-valid-nights", "string": "AN-MN-", "expected": true},
+    {"name": "night-followed-by-afternoon", "string": "NA", "expected": false},
+    {"name": "consecutive-nights", "string": "NN", "expected": false},
+    {"name": "night-at-end-of-horizon", "string": "M-N", "expected": false}
+  ]
+}
