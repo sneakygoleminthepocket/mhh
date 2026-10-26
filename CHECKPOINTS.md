@@ -41,3 +41,8 @@
     - 2550060 Nguyễn Ngọc Minh Hoàng: provided performance measurement and baseline comparison; output deliverables.
     - 2550059 Nguyễn Minh Hoàng: update solver; tuning and verifying solution.
     - 2550250 Trần Đức Vinh: reviewed module work.
+
+## week-06 (19-25 Oct)
+- Progress: encoded schedule strings; defined DFA temporal rule 2.
+    - 2550010 Lê Xuân Hoàng Bách: DFA temporal rule 2 and some simple test cases.
+    - 2550060 Nguyễn Ngọc Minh Hoàng: encoded baseline schedule strings.
