@@ -24,6 +24,8 @@ from m2_ilp.performance_analysis import main as m2_analysis
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, required=True, help="from data/seed.txt")
+    ap.add_argument("--dfa", help="M3 DFA JSON; supply the minimized product when available")
+    ap.add_argument("--time-limit", type=int, default=120, help="M3 time limit per solve in seconds")
     ap.add_argument("--stage", default="all",
                     choices=["all", "m1", "m2", "m3", "m4", "m5"])
     a = ap.parse_args()
@@ -34,7 +36,8 @@ def main():
         m2_solver(a.seed)
         m2_analysis()
     if a.stage in ("all", "m3"):
-        pass  # TODO: m3_automata-> load DFAs, product/minimization, regular->ILP, pumping
+        from m3_automata.compare_m2 import main as m3_compare
+        m3_compare(a.seed, a.dfa, a.time_limit)
     if a.stage in ("all", "m4"):
         pass  # TODO: m4_dynamics-> recurrence, equilibrium, stability, plots
     if a.stage in ("all", "m5"):
