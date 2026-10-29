@@ -9,8 +9,6 @@ import json
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 EXPECTED_ALPHABET = ["M", "A", "N", "-"]
-# STATE_SEP = "|"
-
 # =============================================================================
 # TASK 3.2A: VALIDATE AND LOAD DFAS
 # =============================================================================
@@ -64,9 +62,9 @@ def format_state_tuple(
     return "|".join(state_tuple)  # Return chuỗi nối: 'q0|s0|p0'
 
 
-# =============================================================================
+# =====================================================
 # TASK 3.2A: PRODUCT DFA CONSTRUCTION AND VERIFICATION
-# =============================================================================
+# =====================================================
 # BUILD INTERSECTION / PRODUCT OF THREE DFAS
 def build_product_dfa(
     dfas: Sequence[Dict[str, Any]],     # Danh sách 3 DFA: [dfa_1, dfa_2, dfa_3]
@@ -172,7 +170,7 @@ def verify_product_equivalence(
     rng = random.Random(seed)
     test_strings = set()
 
-    # 1. Vét cạn các chuỗi ngắn độ dài 0..5 trên {M, A, N, -} (1365 chuỗi)
+    # 1. brute force các chuỗi ngắn độ dài 0..5 trên {M, A, N, -} (1365 chuỗi)
     for length in range(0, 6):
         for comb in itertools.product(EXPECTED_ALPHABET, repeat=length):
             test_strings.add("".join(comb))
@@ -274,7 +272,7 @@ def main(
     output_path: Optional[str] = None,
 ) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
     # 1. LOAD 3 DFAS AND BUILD PRODUCT DFA
-    print(f"[*] Loading 3 DFAs from: {dfa_1_path}, {dfa_2_path}, {dfa_3_path}")
+    print(f"Loading 3 DFAs from: {dfa_1_path}, {dfa_2_path}, {dfa_3_path}")
     result = get_product_dfa_output(
         dfa_1_path,
         dfa_2_path,
@@ -290,30 +288,30 @@ def main(
     verification = result["verification"]
 
     # 2. RESULT
-    print("-------------------------------------------------------------------")
-    print(f"[*] RESULT TASK 3.2A (PRODUCT DFA) : {'VALID' if verification.get('valid') else 'INVALID'}")
-    print("-------------------------------------------------------------------")
-    print(f" [+] Số trạng thái từng DFA đơn lẻ : {stats['individual_state_counts']}")
-    print(f" [+] Tổng trạng thái tích (Full)   : {stats['product_states']}")
-    print(f" [+] Số trạng thái tới được (BFS)  : {stats['reachable_product_states']}")
-    print(f" [+] Số trạng thái không tới được  : {stats['unreachable_product_states']}")
-    print(f" [+] Số trạng thái Accepting (Full): {stats['accepting_full_states']}")
-    print(f" [+] Số trạng thái Accepting (BFS) : {stats['accepting_reachable_states']}")
-    print(f" [+] Tổng số chuỗi đã kiểm thử     : {verification['total_tested_strings']}")
-    print(f" [+] Số chuỗi được chấp nhận       : {verification['accepted_strings']}")
-    print(f" [+] Số chuỗi bị từ chối           : {verification['rejected_strings']}")
-    print(f" [+] Số chuỗi sai lệch (Mismatches): {len(verification['mismatches'])}")
+    print("------------------------------")
+    print(f"RESULT PRODUCT DFA: {'VALID' if verification.get('valid') else 'INVALID'}")
+    print("------------------------------")
+    print(f"Số trạng thái từng DFA đơn lẻ : {stats['individual_state_counts']}")
+    print(f"Tổng trạng thái tích (Full)   : {stats['product_states']}")
+    print(f"Số trạng thái tới được (BFS)  : {stats['reachable_product_states']}")
+    print(f"Số trạng thái không tới được  : {stats['unreachable_product_states']}")
+    print(f"Số trạng thái Accepting (Full): {stats['accepting_full_states']}")
+    print(f"Số trạng thái Accepting (BFS) : {stats['accepting_reachable_states']}")
+    print(f"Tổng số chuỗi đã kiểm thử     : {verification['total_tested_strings']}")
+    print(f"Số chuỗi được chấp nhận       : {verification['accepted_strings']}")
+    print(f"Số chuỗi bị từ chối           : {verification['rejected_strings']}")
+    print(f"Số chuỗi sai lệch (Mismatches): {len(verification['mismatches'])}")
 
     if verification["real_schedules_checked"] > 0:
         print(
-            f" [+] Lịch thực tế 27 ngày hợp lệ: "
+            f"Lịch thực tế 27 ngày hợp lệ: "
             f"{verification['real_schedules_accepted']}/{verification['real_schedules_checked']} invigilators"
         )
 
     if output_path:
         with open(output_path, "w", encoding="utf-8") as file:
             json.dump(product_dfa, file, indent=2, ensure_ascii=False)
-        print(f" [+] Saving Product DFA to        : {output_path}")
+        print(f"Saving Product DFA to        : {output_path}")
 
     return product_dfa, stats, verification
 
