@@ -57,8 +57,11 @@
     - Nguyễn Minh Hoàng: review code; tune the solver if needed.
     - Trần Đức Vinh: review code.
 
+  
+## 2026-10-12 - 2026-10-18 (week-06)
+- Centralized midterm exam week, no classes, non-module, no meeting.
 
-## 2026-10-21 (week-06)
+## 2026-10-21 (week-07)
 - Attendance: All present.
 - Decisions: Split tasks, standardize DFA representations and verify to ensure compatibility during integration.
 - Task split for the coming week (who does what across all four modules):
@@ -69,7 +72,7 @@
     - Nguyễn Minh Hoàng: build the intersection/product of all three DFAs and calculate the product state count.
     - Trần Đức Vinh: encode minimized DFA acceptance in ILP (or automaton constraint); integrate with M2, re-solve, and compare.
 
-## 2026-10-27 (week-07)
+## 2026-10-27 (week-08)
 - Attendance: All present.
 - Decisions: finishing temporal rules to combine into product then minimize.
 - Task split for the coming week (who does what across all four modules):
