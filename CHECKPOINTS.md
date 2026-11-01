@@ -51,3 +51,12 @@
 - Per member:
     - 2550010 Lê Xuân Hoàng Bách: DFA temporal rule 2 and some simple test cases.
     - 2550060 Nguyễn Ngọc Minh Hoàng: encoded baseline schedule strings.
+
+
+## week-08 (26 Oct-1 Nov)
+- Progress: defined DFA temporal rule 1 and 3; DFA product, minimization and Myhill–Nerode justification.
+- Per member:
+    - 2550010 Lê Xuân Hoàng Bách: DFA temporal rule 3 with some test cases.
+    - 2550060 Nguyễn Ngọc Minh Hoàng: product minimization; pre-/post-minimization state counts and Myhill–Nerode justification.
+    - 2550059 Nguyễn Minh Hoàng: product of 3 DFAs.
+    - 2550229 Lê Huỳnh Thuận: DFA temporal rule 1 and test cases.
