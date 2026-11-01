@@ -1,0 +1,117 @@
+{
+  "metadata": {
+    "module": "m3_automata",
+    "task": "3.2B Minimize the product DFA; report pre-/post-minimization state counts and Myhill-Nerode justification",
+    "seed": 2035395110,
+    "component_dfas": [
+      {
+        "path": "C:\\programming\\Repo\\CO2011-261-CC-2550010\\m3_automata\\dfa_night_rest.json",
+        "state_count": 3,
+        "accepting_count": 1
+      }
+    ]
+  },
+  "pre_minimization": {
+    "individual_state_counts": [
+      3
+    ],
+    "cartesian_product_states": 3,
+    "reachable_states": 3,
+    "unreachable_states": 0,
+    "accepting_reachable_states": 1
+  },
+  "post_minimization": {
+    "minimized_states_count": 3,
+    "minimized_accepting_count": 1,
+    "reduction_from_cartesian_pct": 0.0,
+    "reduction_from_reachable_pct": 0.0,
+    "refinement_iterations": 2
+  },
+  "myhill_nerode": {
+    "theorem_statement": "According to the Myhill-Nerode Theorem, a language L is regular if and only if the equivalence relation ~_L has a finite index, and the number of states in any minimal DFA accepting L is exactly equal to the index of ~_L. Here, each state of the minimized DFA corresponds to a unique equivalence class under ~_L. For every pair of distinct states, we provide an explicit distinguishing witness suffix z in Sigma* such that exactly one state transitions to an accepting state upon reading z. This proves that no two states can be merged, establishing absolute minimality and uniqueness up to isomorphism.",
+    "nerode_index": 3,
+    "equivalence_classes": {
+      "m0": [
+        "q0"
+      ],
+      "m1": [
+        "dead"
+      ],
+      "m2": [
+        "q_after_N"
+      ]
+    },
+    "pairwise_distinguishing_witnesses": {
+      "m0 vs m1": {
+        "distinguishing_suffix": "",
+        "suffix_length": 0,
+        "m0_reaches": "m0",
+        "m0_accepted": true,
+        "m1_reaches": "m1",
+        "m1_accepted": false
+      },
+      "m0 vs m2": {
+        "distinguishing_suffix": "",
+        "suffix_length": 0,
+        "m0_reaches": "m0",
+        "m0_accepted": true,
+        "m2_reaches": "m2",
+        "m2_accepted": false
+      },
+      "m1 vs m2": {
+        "distinguishing_suffix": "-",
+        "suffix_length": 1,
+        "m1_reaches": "m1",
+        "m1_accepted": false,
+        "m2_reaches": "m0",
+        "m2_accepted": true
+      }
+    }
+  },
+  "verification": {
+    "valid": true,
+    "total_tested_strings": 3436,
+    "accepted_strings": 591,
+    "rejected_strings": 2845,
+    "mismatches": [],
+    "real_schedules_checked": 73,
+    "real_schedules_accepted": 68
+  },
+  "minimized_dfa": {
+    "states": [
+      "m0",
+      "m1",
+      "m2"
+    ],
+    "alphabet": [
+      "M",
+      "A",
+      "N",
+      "-"
+    ],
+    "start": "m0",
+    "accepting": [
+      "m0"
+    ],
+    "transitions": {
+      "m0": {
+        "M": "m0",
+        "A": "m0",
+        "N": "m2",
+        "-": "m0"
+      },
+      "m1": {
+        "M": "m1",
+        "A": "m1",
+        "N": "m1",
+        "-": "m1"
+      },
+      "m2": {
+        "M": "m1",
+        "A": "m1",
+        "N": "m1",
+        "-": "m0"
+      }
+    }
+  }
+}
