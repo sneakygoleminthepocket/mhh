@@ -1,0 +1,74 @@
+{
+  "cases": [
+    {
+      "name": "empty-schedule",
+      "string": "",
+      "expected": true
+    },
+    {
+      "name": "all-rest",
+      "string": "----",
+      "expected": true
+    },
+    {
+      "name": "single-morning",
+      "string": "M",
+      "expected": true
+    },
+    {
+      "name": "two-mixed-work-days",
+      "string": "MA",
+      "expected": true
+    },
+    {
+      "name": "two-nights",
+      "string": "NN",
+      "expected": true
+    },
+    {
+      "name": "two-work-periods-with-rest",
+      "string": "MA-NM",
+      "expected": true
+    },
+    {
+      "name": "repeated-legal-streaks",
+      "string": "MA-NM-AA",
+      "expected": true
+    },
+    {
+      "name": "three-mornings",
+      "string": "MMM",
+      "expected": false
+    },
+    {
+      "name": "three-mixed-shifts",
+      "string": "MAN",
+      "expected": false
+    },
+    {
+      "name": "three-nights",
+      "string": "NNN",
+      "expected": false
+    },
+    {
+      "name": "three-workdays-after-rest",
+      "string": "--AMN-",
+      "expected": false
+    },
+    {
+      "name": "violation-persists-after-rest",
+      "string": "MAN----",
+      "expected": false
+    },
+    {
+      "name": "violation-across-categories",
+      "string": "-MNA-",
+      "expected": false
+    },
+    {
+      "name": "max-length-two-at-end",
+      "string": "--AN",
+      "expected": true
+    }
+  ]
+}
