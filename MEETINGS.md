@@ -82,3 +82,15 @@
     - Lê Huỳnh Thuận: define temporal rule 1 and build DFA, transition table and acceptance/rejection tests; show bounded M/A count difference is regular; construct counter DFA with states −c…c and trap; Prove exact #M = #A is non-regular by intersecting with M*A* and using the pumping lemma; state the ILP implication.
     - Nguyễn Minh Hoàng: build the product of all three DFAs and calculate the product state count.
     - Trần Đức Vinh: encode minimized DFA acceptance in ILP (or automaton constraint); integrate with M2, re-solve, and compare.
+
+
+## 2026-11-04 (week-09)
+- Attendance: All present.
+- Decisions: finishing the module; standardizing the output files.
+- Task split for the coming week (who does what across all four modules):
+
+    - Lê Xuân Hoàng Bách: script for testing DFA rule 2 and 3; review module work.
+    - Nguyễn Ngọc Minh Hoàng: review pull requests.
+    - Lê Huỳnh Thuận: show bounded M/A count difference is regular; construct counter DFA with states −c…c and trap; Prove exact #M = #A is non-regular by intersecting with M*A* and using the pumping lemma; state the ILP implication.
+    - Nguyễn Minh Hoàng: review code, pull requests.
+    - Trần Đức Vinh: encode minimized DFA acceptance in ILP (or automaton constraint); integrate with M2, re-solve, and compare.
