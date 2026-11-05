@@ -24,7 +24,7 @@ from m2_ilp.performance_analysis import main as m2_analysis
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, required=True, help="from data/seed.txt")
-    ap.add_argument("--dfa", help="M3 DFA JSON; supply the minimized product when available")
+    ap.add_argument("--dfa", help="Optional M3 DFA JSON override; default: minimize all three component DFAs")
     ap.add_argument("--time-limit", type=int, default=120, help="M3 time limit per solve in seconds")
     ap.add_argument("--stage", default="all",
                     choices=["all", "m1", "m2", "m3", "m4", "m5"])
