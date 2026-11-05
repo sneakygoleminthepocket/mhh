@@ -9,15 +9,13 @@ import json
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 EXPECTED_ALPHABET = ["M", "A", "N", "-"]
-# STATE_SEP = "|"
-
-# =============================================================================
+# ===================================
 # TASK 3.2A: VALIDATE AND LOAD DFAS
-# =============================================================================
+# ===================================
 # VALIDATE SINGLE DFA SCHEMA AND COMPLETENESS
 def validate_dfa(
-    dfa: Dict[str, Any],                # Cấu trúc dict của DFA đọc từ file JSON
-    name: str = "DFA",                  # Tên định danh DFA để báo lỗi nếu có
+    dfa: Dict[str, Any],    # Cấu trúc dict của DFA đọc từ file JSON
+    name: str = "DFA",  # Tên định danh DFA để báo lỗi nếu có
 ) -> None:
     required_keys = {"states", "alphabet", "start", "accepting", "transitions"}
     missing = required_keys - set(dfa.keys())
@@ -64,9 +62,9 @@ def format_state_tuple(
     return "|".join(state_tuple)  # Return chuỗi nối: 'q0|s0|p0'
 
 
-# =============================================================================
+# =====================================================
 # TASK 3.2A: PRODUCT DFA CONSTRUCTION AND VERIFICATION
-# =============================================================================
+# =====================================================
 # BUILD INTERSECTION / PRODUCT OF THREE DFAS
 def build_product_dfa(
     dfas: Sequence[Dict[str, Any]],     # Danh sách 3 DFA: [dfa_1, dfa_2, dfa_3]
@@ -152,36 +150,42 @@ def build_product_dfa(
 def dfa_accepts(
     dfa: Dict[str, Any],                # Dict cấu trúc của DFA cần kiểm tra
     schedule_str: str,                  # Chuỗi lịch trình trên alphabet {M, A, N, -}
+    accepting_set: set = None
 ) -> bool:
     curr = dfa["start"]
     transitions = dfa["transitions"]
+    accept = accepting_set if accepting_set is not None else set(dfa["accepting"])
     for ch in schedule_str:
         if ch not in transitions[curr]:
             raise ValueError(f"Invalid symbol '{ch}' in schedule string.")
         curr = transitions[curr][ch]
-    return curr in set(dfa["accepting"])
+    return curr in  accept  #return True or False
 
 
-# POST-CONSTRUCTION VALIDATOR: Kiểm chứng Product DFA nhận đúng giao ngôn ngữ của 3 DFA
+# POST-CONSTRUCTION VALIDATOR: Kiểm chứng Product DFA nhận đúng Language intersection của 3 DFA
 def verify_product_equivalence(
     dfas: Sequence[Dict[str, Any]],     # Danh sách 3 DFA thành phần
     product_dfa: Dict[str, Any],        # Product DFA vừa xây dựng
     schedules_path: Optional[str] = "m3_automata/baseline_strings.json", # File chuỗi lịch thực tế 27 ngày từ Task 3.1A
-    seed: int = 42,                     # Seed sinh chuỗi kiểm thử ngẫu nhiên
+    seed: int = None,                     # Seed sinh chuỗi kiểm thử ngẫu nhiên
 ) -> Dict[str, Any]:
-    rng = random.Random(seed)
+    random_generator = random.Random(seed)
     test_strings = set()
 
-    # 1. Vét cạn các chuỗi ngắn độ dài 0..5 trên {M, A, N, -} (1365 chuỗi)
+    # Chuẩn bị sẵn tập accepting dạng set để tra cứu O(1)
+    prod_accepting_set = set(product_dfa["accepting"])
+    individual_accepting_sets = [set(d["accepting"]) for d in dfas]
+
+    # 1.brute force các chuỗi ngắn độ dài 0..5 trên {M, A, N, -} (1365 chuỗi)
     for length in range(0, 6):
         for comb in itertools.product(EXPECTED_ALPHABET, repeat=length):
             test_strings.add("".join(comb))
 
-    # 2. Sinh 2000 chuỗi ngẫu nhiên độ dài 27 ngày (May 18 - June 13, 2026)
+    # 2.Sinh 2000 chuỗi ngẫu nhiên độ dài 27 ngày (May 18 - June 13, 2026)
     for _ in range(2000):
-        test_strings.add("".join(rng.choices(EXPECTED_ALPHABET, k=27)))
+        test_strings.add("".join(random_generator.choices(EXPECTED_ALPHABET, k=27)))
 
-    # 3. Đọc và kiểm tra trên tập chuỗi thực tế 27 ngày từ Task 3.1A (nếu đã có file)
+    # 3.Đọc và kiểm tra trên tập chuỗi thực tế 27 ngày từ Task 3.1A (nếu đã có file)
     real_checked = 0
     real_accepted = 0
     if schedules_path and Path(schedules_path).exists():
@@ -189,16 +193,16 @@ def verify_product_equivalence(
             data_3_1a = json.load(file)
         schedules_map = data_3_1a.get("schedules", data_3_1a)
         if isinstance(schedules_map, dict):
-            for inv_id, sched_str in schedules_map.items():
+            for individual_id, sched_str in schedules_map.items():
                 if not isinstance(sched_str, str):
                     continue
                 test_strings.add(sched_str)
                 real_checked += 1
-                prod_ok = dfa_accepts(product_dfa, sched_str)
-                indiv_ok = [dfa_accepts(d, sched_str) for d in dfas]
+                prod_ok = dfa_accepts(product_dfa, sched_str, prod_accepting_set)
+                indiv_ok = [dfa_accepts(dfa, sched_str, accepting_set) for dfa, accepting_set in zip(dfas, individual_accepting_sets)]
                 if prod_ok != all(indiv_ok):
                     raise AssertionError(
-                        f"Mismatch on invigilator {inv_id}: Product={prod_ok}, Individual={indiv_ok}"
+                        f"Mismatch on invigilator {individual_id}: Product={prod_ok}, Individual={indiv_ok}"
                     )
                 if prod_ok:
                     real_accepted += 1
@@ -206,13 +210,13 @@ def verify_product_equivalence(
     # 4. Đối chiếu kết quả chấp nhận trên toàn bộ tập chuỗi
     mismatches: List[str] = []
     accepted_count = 0
-    for w in test_strings:
-        prod_acc = dfa_accepts(product_dfa, w)
-        indiv_acc = all(dfa_accepts(d, w) for d in dfas)
+    for word in test_strings:
+        prod_acc = dfa_accepts(product_dfa, word)
+        indiv_acc = all(dfa_accepts(dfa, word, accepting_set) for dfa, accepting_set in zip(dfas, individual_accepting_sets))
         if prod_acc:
             accepted_count += 1
         if prod_acc != indiv_acc:
-            mismatches.append(w)
+            mismatches.append(word)
 
     return {
         "valid": len(mismatches) == 0,
@@ -226,14 +230,14 @@ def verify_product_equivalence(
 
 
 # GET PACKAGED OUTPUT FOR TASK 3.2B (MINIMIZATION)
-def get_product_dfa_output(
+def get_product_dfa(
     dfa_1_path: str = "m3_automata/dfa_1.json",
-    dfa_2_path: str = "m3_automata/dfa_2.json",
-    dfa_3_path: str = "m3_automata/dfa_3.json",
-    schedules_path: str = "m3_automata/baseline_strings.json",
+    dfa_2_path: str = "m3_automata/dfa_night_rest.json",
+    dfa_3_path: str = "m3_automata/dfa_max_5_workdays_7day_window.json",
+    schedules_path: str = "m3_automata/schedule_encoding.json",
     reachable_only: bool = False,
     run_tests: bool = True,
-    seed: int = 42,
+    seed: int = None
 ) -> Dict[str, Any]:
     # 1. Load 3 DFA từ Task 3.1B, 3.1C, 3.1D
     dfas = [
@@ -268,14 +272,14 @@ def main(
     seed: int,
     dfa_1_path: str = "m3_automata/dfa_1.json",
     dfa_2_path: str = "m3_automata/dfa_night_rest.json",
-    dfa_3_path: str = "m3_automata/dfa2_test_cases.json",
+    dfa_3_path: str = "m3_automata/dfa_max_5_workdays_7day_window.json",
     schedules_path: str = "m3_automata/schedule_encoding.json",
     reachable_only: bool = False,
     output_path: Optional[str] = None,
 ) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
     # 1. LOAD 3 DFAS AND BUILD PRODUCT DFA
-    print(f"[*] Loading 3 DFAs from: {dfa_1_path}, {dfa_2_path}, {dfa_3_path}")
-    result = get_product_dfa_output(
+    print(f"Loading 3 DFAs from: {dfa_1_path}, {dfa_2_path}, {dfa_3_path}")
+    result = get_product_dfa(
         dfa_1_path,
         dfa_2_path,
         dfa_3_path,
@@ -290,30 +294,30 @@ def main(
     verification = result["verification"]
 
     # 2. RESULT
-    print("-------------------------------------------------------------------")
-    print(f"[*] RESULT TASK 3.2A (PRODUCT DFA) : {'VALID' if verification.get('valid') else 'INVALID'}")
-    print("-------------------------------------------------------------------")
-    print(f" [+] Số trạng thái từng DFA đơn lẻ : {stats['individual_state_counts']}")
-    print(f" [+] Tổng trạng thái tích (Full)   : {stats['product_states']}")
-    print(f" [+] Số trạng thái tới được (BFS)  : {stats['reachable_product_states']}")
-    print(f" [+] Số trạng thái không tới được  : {stats['unreachable_product_states']}")
-    print(f" [+] Số trạng thái Accepting (Full): {stats['accepting_full_states']}")
-    print(f" [+] Số trạng thái Accepting (BFS) : {stats['accepting_reachable_states']}")
-    print(f" [+] Tổng số chuỗi đã kiểm thử     : {verification['total_tested_strings']}")
-    print(f" [+] Số chuỗi được chấp nhận       : {verification['accepted_strings']}")
-    print(f" [+] Số chuỗi bị từ chối           : {verification['rejected_strings']}")
-    print(f" [+] Số chuỗi sai lệch (Mismatches): {len(verification['mismatches'])}")
+    print("------------------------------")
+    print(f"RESULT PRODUCT DFA: {'VALID' if verification.get('valid') else 'INVALID'}")
+    print("------------------------------")
+    print(f"Số trạng thái từng DFA đơn lẻ : {stats['individual_state_counts']}")
+    print(f"Tổng trạng thái tích (Full)   : {stats['product_states']}")
+    print(f"Số trạng thái tới được (BFS)  : {stats['reachable_product_states']}")
+    print(f"Số trạng thái không tới được  : {stats['unreachable_product_states']}")
+    print(f"Số trạng thái Accepting (Full): {stats['accepting_full_states']}")
+    print(f"Số trạng thái Accepting (BFS) : {stats['accepting_reachable_states']}")
+    print(f"Tổng số chuỗi đã kiểm thử     : {verification['total_tested_strings']}")
+    print(f"Số chuỗi được chấp nhận       : {verification['accepted_strings']}")
+    print(f"Số chuỗi bị từ chối           : {verification['rejected_strings']}")
+    print(f"Số chuỗi sai lệch (Mismatches): {len(verification['mismatches'])}")
 
     if verification["real_schedules_checked"] > 0:
         print(
-            f" [+] Lịch thực tế 27 ngày hợp lệ: "
+            f"Valid schedule: "
             f"{verification['real_schedules_accepted']}/{verification['real_schedules_checked']} invigilators"
         )
 
     if output_path:
         with open(output_path, "w", encoding="utf-8") as file:
             json.dump(product_dfa, file, indent=2, ensure_ascii=False)
-        print(f" [+] Saving Product DFA to        : {output_path}")
+        print(f"Saving Product DFA to: {output_path}")
 
     return product_dfa, stats, verification
 

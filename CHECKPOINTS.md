@@ -42,7 +42,21 @@
     - 2550059 Nguyễn Minh Hoàng: update solver; tuning and verifying solution.
     - 2550250 Trần Đức Vinh: reviewed module work.
 
-## week-06 (19-25 Oct)
+
+## week-06 (12-18 Oct)
+- Centralized midterm exam week, no classes, non-module. Actual tag checkpoint pushed on 25 Oct (coinciding with week 7, or the 6th week with actual module work) due to ambiguity about GitHub checkpoint during this week, not clearly specified in the brief. No actual work during 12-18 Oct since it's non-module midterm exam week.
+
+## week-07 (19-25 Oct)
 - Progress: encoded schedule strings; defined DFA temporal rule 2.
+- Per member:
     - 2550010 Lê Xuân Hoàng Bách: DFA temporal rule 2 and some simple test cases.
     - 2550060 Nguyễn Ngọc Minh Hoàng: encoded baseline schedule strings.
+
+
+## week-08 (26 Oct-1 Nov)
+- Progress: defined DFA temporal rule 1 and 3; DFA product, minimization and Myhill–Nerode justification.
+- Per member:
+    - 2550010 Lê Xuân Hoàng Bách: DFA temporal rule 3 with some test cases.
+    - 2550060 Nguyễn Ngọc Minh Hoàng: product minimization; pre-/post-minimization state counts and Myhill–Nerode justification.
+    - 2550059 Nguyễn Minh Hoàng: product of 3 DFAs.
+    - 2550229 Lê Huỳnh Thuận: DFA temporal rule 1 and test cases.

@@ -1,0 +1,10 @@
+{
+  "cases": [
+    {"name": "five-workdays-in-seven", "string": "MMMMM--", "expected": true},
+    {"name": "five-workdays-mixed-shifts", "string": "MAMN-A-", "expected": true},
+    {"name": "rest-days-between-workdays", "string": "M-M-M-M", "expected": true},
+    {"name": "six-workdays-in-seven", "string": "MMMMMM-", "expected": false},
+    {"name": "seven-workdays-in-seven", "string": "MMMMMMM", "expected": false},
+    {"name": "later-overlapping-window-violates", "string": "-MMMMMM-", "expected": false}
+  ]
+}
