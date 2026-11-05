@@ -40,7 +40,7 @@ except ImportError:
         dfa_accepts,
     )
 
-DEFAULT_RESULT_OUTPUT = PROJECT_ROOT / "m3_automata" / "minimizer_result.json"
+DEFAULT_RESULT_OUTPUT = PROJECT_ROOT / "m3_automata" / "minimization.json"
 DEFAULT_SCHEDULES_PATH = PROJECT_ROOT / "m3_automata" / "schedule_encoding.json"
 
 
@@ -415,7 +415,7 @@ def run_minimization_pipeline(
             candidates = [
                 PROJECT_ROOT / "m3_automata" / "dfa_1.json",
                 PROJECT_ROOT / "m3_automata" / "dfa_night_rest.json",
-                PROJECT_ROOT / "m3_automata" / "dfa_3.json",
+                PROJECT_ROOT / "m3_automata" / "dfa_max_5_workdays_7day_window.json",
             ]
             dfa_paths = [p for p in candidates if p.exists()]
             if not dfa_paths:
@@ -504,12 +504,17 @@ def run_minimization_pipeline(
         "minimized_dfa": minimized_dfa,
     }
 
-    # Save results to JSON
+    # Save the requested state-count summary to JSON.
     result_path = Path(result_output_path)
     result_path.parent.mkdir(parents=True, exist_ok=True)
+    summary = {
+        "product_states": min_stats["pre_states_total"],
+        "minimized_states": min_stats["post_states_minimized"],
+    }
     with open(result_path, "w", encoding="utf-8") as f:
-        json.dump(result_data, f, indent=2, ensure_ascii=False)
-    print(f"[+] Saved comprehensive minimization results to: {result_path}")
+        json.dump(summary, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print(f"[+] Saved minimization state counts to: {result_path}")
 
     # Print summary
     print("===================================================================")
@@ -591,4 +596,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
