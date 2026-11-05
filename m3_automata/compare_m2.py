@@ -14,6 +14,35 @@ from m2_ilp.solver import (solver, get_busy_list, get_fixed_role,
                            check_overlap_pairs, get_soft_weights)
 from m3_automata.dfa_to_ilp import calendar_days, encode_assignments
 from m3_automata.product_dfa import load_dfa, dfa_accepts
+from m3_automata.minimizer import run_minimization_pipeline
+
+
+def prepare_dfa(seed, dfa_path=None):
+    """Task 3.3 reads the DFA returned by Task 3.2B, not its count-only JSON."""
+    if dfa_path is not None:
+        return load_dfa(str(dfa_path)), {"source": "supplied_json", "path": str(dfa_path)}
+
+    folder = Path("m3_automata")
+    paths = [folder / "dfa_1.json", folder / "dfa_night_rest.json",
+             folder / "dfa_max_5_workdays_7day_window.json"]
+    # Pass all three explicitly: a missing component must not silently be skipped.
+    # Keep Task 3.2B's output file untouched by directing its summary to a temp file.
+    Path("tmp").mkdir(exist_ok=True)
+    with TemporaryDirectory(dir="tmp") as temporary:
+        result = run_minimization_pipeline(
+            dfa_paths=paths, seed=seed,
+            result_output_path=Path(temporary) / "task_3_3_minimization.json",
+        )
+    if not result["verification"]["valid"]:
+        raise ValueError("Minimized DFA failed Task 3.2B equivalence checks.")
+
+    return result["minimized_dfa"], {
+        "source": "run_minimization_pipeline",
+        "component_paths": [str(path) for path in paths],
+        "pre_minimization": result["pre_minimization"],
+        "post_minimization": result["post_minimization"],
+        "verification": result["verification"],
+    }
 
 
 def summarize(frame, info, status, inputs, dfa, days):
@@ -44,14 +73,8 @@ def main(seed, dfa_path=None, time_limit=120):
     if time_limit <= 0:
         raise ValueError("Time limit must be positive.")
     folder = Path("m3_automata")
-    if dfa_path is None:
-        minimized = folder / "dfa_minimized.json"
-        dfa_path = minimized if minimized.exists() else folder / "dfa_night_rest.json"
-    dfa_path = Path(dfa_path)
-    dfa = load_dfa(str(dfa_path))
-    # Filename is not proof that a supplied DFA is the minimized three-rule product.
-    print(f"[3.3] Using DFA: {dfa_path}")
-    print("[3.3] This run enforces only the rules in that JSON.")
+    dfa, dfa_input = prepare_dfa(seed, dfa_path)
+    print(f"[3.3] DFA source: {dfa_input['source']}, states: {len(dfa['states'])}")
 
     # Rebuild from raw data without overwriting M1/M2's processed CSV.
     Path("tmp").mkdir(exist_ok=True)
@@ -111,9 +134,11 @@ def main(seed, dfa_path=None, time_limit=120):
         )
 
     report = {
-        "seed": seed, "dfa_path": str(dfa_path), "dfa_states": len(dfa["states"]),
+        "seed": seed, "dfa_input": dfa_input, "dfa_states": len(dfa["states"]),
+        "minimized_dfa": dfa,
         "days": days, "time_limit_seconds": time_limit, "workers": 1,
-        "scope": "Supplied DFA only; full Task 3.3 requires minimized three-rule product.",
+        "scope": ("Minimized product of all three component DFAs."
+                  if dfa_path is None else "Rules in the supplied DFA JSON only."),
         "busy_source": "M2 seeded simulation, not observed personal availability",
         "busy_probability": probability, "busy_pairs": sorted(inputs["busy_tuples"]),
         "same_inputs_before_after": True,

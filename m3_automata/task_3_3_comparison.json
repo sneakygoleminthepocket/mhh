@@ -1,7 +1,94 @@
 {
   "seed": 2035395110,
-  "dfa_path": "m3_automata\\dfa_night_rest.json",
-  "dfa_states": 3,
+  "dfa_input": {
+    "source": "run_minimization_pipeline",
+    "component_paths": [
+      "m3_automata\\dfa_1.json",
+      "m3_automata\\dfa_night_rest.json",
+      "m3_automata\\dfa_max_5_workdays_7day_window.json"
+    ],
+    "pre_minimization": {
+      "individual_state_counts": [
+        4,
+        3,
+        128
+      ],
+      "cartesian_product_states": 1536,
+      "reachable_states": 396,
+      "unreachable_states": 1140,
+      "accepting_reachable_states": 95
+    },
+    "post_minimization": {
+      "minimized_states_count": 5,
+      "minimized_accepting_count": 3,
+      "reduction_from_cartesian_pct": 99.67,
+      "reduction_from_reachable_pct": 98.74,
+      "refinement_iterations": 3
+    },
+    "verification": {
+      "valid": true,
+      "total_tested_strings": 3436,
+      "accepted_strings": 359,
+      "rejected_strings": 3077,
+      "mismatches": [],
+      "real_schedules_checked": 73,
+      "real_schedules_accepted": 41
+    }
+  },
+  "dfa_states": 5,
+  "minimized_dfa": {
+    "states": [
+      "m0",
+      "m1",
+      "m2",
+      "m3",
+      "m4"
+    ],
+    "alphabet": [
+      "M",
+      "A",
+      "N",
+      "-"
+    ],
+    "start": "m0",
+    "accepting": [
+      "m0",
+      "m2",
+      "m4"
+    ],
+    "transitions": {
+      "m0": {
+        "M": "m2",
+        "A": "m2",
+        "N": "m3",
+        "-": "m0"
+      },
+      "m1": {
+        "M": "m1",
+        "A": "m1",
+        "N": "m1",
+        "-": "m1"
+      },
+      "m2": {
+        "M": "m4",
+        "A": "m4",
+        "N": "m3",
+        "-": "m0"
+      },
+      "m3": {
+        "M": "m1",
+        "A": "m1",
+        "N": "m1",
+        "-": "m0"
+      },
+      "m4": {
+        "M": "m1",
+        "A": "m1",
+        "N": "m1",
+        "-": "m0"
+      }
+    }
+  },
   "days": [
     "2026-05-18",
     "2026-05-19",
@@ -31,9 +118,9 @@
     "2026-06-12",
     "2026-06-13"
   ],
-  "time_limit_seconds": 30,
+  "time_limit_seconds": 120,
   "workers": 1,
-  "scope": "Supplied DFA only; full Task 3.3 requires minimized three-rule product.",
+  "scope": "Minimized product of all three component DFAs.",
   "busy_source": "M2 seeded simulation, not observed personal availability",
   "busy_probability": 0.2,
   "busy_pairs": [
@@ -3249,9 +3336,52 @@
     "hard_constraints_valid": true,
     "dfa_valid": false,
     "dfa_rejected_people": [
+      "CB002",
+      "CB004",
+      "CB005",
+      "CB006",
+      "CB007",
       "CB010",
+      "CB011",
+      "CB013",
+      "CB014",
+      "CB015",
+      "CB016",
+      "CB017",
+      "CB020",
       "CB023",
-      "CB029"
+      "CB025",
+      "CB026",
+      "CB027",
+      "CB029",
+      "CB030",
+      "CB031",
+      "CB032",
+      "CB035",
+      "CB037",
+      "CB038",
+      "CB041",
+      "CB042",
+      "CB043",
+      "CB044",
+      "CB046",
+      "CB048",
+      "CB049",
+      "CB052",
+      "CB053",
+      "CB054",
+      "CB056",
+      "CB058",
+      "CB059",
+      "CB061",
+      "CB062",
+      "CB063",
+      "CB065",
+      "CB067",
+      "CB068",
+      "CB071",
+      "CB072",
+      "CB073"
     ],
     "schedules": {
       "CB001": "-----A------------A--A---AA",
@@ -3330,93 +3460,6 @@
     }
   },
   "after": {
-    "status": "OPTIMAL",
-    "objective": 44.0,
-    "best_objective_bound": 44.0,
-    "max_load": 10,
-    "population_std": 0.9744339311659583,
-    "penalties": {
-      "location_violations": 0,
-      "fatigue_excess": 0,
-      "late_shifts": 25
-    },
-    "hard_constraints_valid": true,
-    "dfa_valid": true,
-    "dfa_rejected_people": [],
-    "schedules": {
-      "CB001": "---N--------M--N--A--A---AM",
-      "CB002": "----------A---AAM----AM--M-",
-      "CB003": "---------------N--A--AA--AM",
-      "CB004": "-------M------M-A-----MAAA-",
-      "CB005": "-------M------MAM------A-AA",
-      "CB006": "----------A---AAA-A---MAAA-",
-      "CB007": "-------M------AAA----A-A-A-",
-      "CB008": "----------N--M----A--AAM-A-",
-      "CB009": "----N-------------A--MA--AA",
-      "CB010": "----------N---AAA----A--AA-",
-      "CB011": "----------AM---AAM------AM-",
-      "CB012": "-------------A----A--AA--AA",
-      "CB013": "--------------AAAMA--A-----",
-      "CB014": "-----------M--AAM----A-AAM-",
-      "CB015": "-------M--AM--MMMM-----A--A",
-      "CB016": "-------M---M--AM-M---MMAA--",
-      "CB017": "-----------M--A-MM---AMAA--",
-      "CB018": "-------M--A---AAA-----M----",
-      "CB019": "-N----------------A--AA--A-",
-      "CB020": "-------M---M--AAA----MM----",
-      "CB021": "---N-A-------M----M--A---AM",
-      "CB022": "-----A-----N------A--A---AA",
-      "CB023": "--------N---AA-------M---AM",
-      "CB024": "-N-----N----AM---MA--MA--M-",
-      "CB025": "-------M-M----MMA-M--A-AA--",
-      "CB026": "-----A---MA-------A--AA-AA-",
-      "CB027": "-------N-AAA--AAA-A--------",
-      "CB028": "---------N---AM--MA--A---AM",
-      "CB029": "-----A--N-M-A-A--MA--A---M-",
-      "CB030": "-----------M--AA-----A-AAA-",
-      "CB031": "-------M------AMMM---AMAA--",
-      "CB032": "----------AM--M-AM-----AAA-",
-      "CB033": "----N--------A-------AA--A-",
-      "CB034": "----------N-------A--AA--AA",
-      "CB035": "-------M---M--A-AM-----A-A-",
-      "CB036": "---------N-M--AAM------AA--",
-      "CB037": "-----------M--MAA-A---MAA-A",
-      "CB038": "--------------AAA-A---MA---",
-      "CB039": "--------------M---A--AA--AA",
-      "CB040": "----------A-------A--AM--AA",
-      "CB041": "-------M---M---A-----A-AAA-",
-      "CB042": "---------N-M---AAMM--A-AA--",
-      "CB043": "--------------AAA----M--A--",
-      "CB044": "-----------M--AAA-A---M----",
-      "CB045": "-----------M--AMA----A-----",
-      "CB046": "-----------M--MMA-----MAAA-",
-      "CB047": "------------M----MA--AA--AA",
-      "CB048": "N----------M--MAA-----MA---",
-      "CB049": "--------------AAAM----M--A-",
-      "CB050": "-----A------A-----A---A---A",
-      "CB051": "---------N--------A--MA--AA",
-      "CB052": "-----------M---AA----MMA---",
-      "CB053": "-------M---M--M-AAA----AAA-",
-      "CB054": "-----------M--AAA-A---MA-M-",
-      "CB055": "------------------A--AA--AA",
-      "CB056": "-----------M--MMAA---AMAA--",
-      "CB057": "-----A-N---N-----MA--M---A-",
-      "CB058": "-----------M---AA-A----A-M-",
-      "CB059": "-------M--AM--MAM------AAM-",
-      "CB060": "-------M--AM--AAA-------A--",
-      "CB061": "-----------M--AMA------A-A-",
-      "CB062": "-------M--A---AMAM---AMAAA-",
-      "CB063": "----------AM--AAA----A-AAA-",
-      "CB064": "-----------M--MAA-A--AM-A--",
-      "CB065": "-----------M--AAM-M---MAA--",
-      "CB066": "------------------A--A---AA",
-      "CB067": "-----------M--AAA----M-AAA-",
-      "CB068": "-----------------------AAM-",
-      "CB069": "N----------M--MAA----A-AA--",
-      "CB070": "-N---------N--N------AAM--A",
-      "CB071": "-----------M--MAA------AA--",
-      "CB072": "---------------AAMM---M--A-",
-      "CB073": "-------M--A----MMM---AAAA--"
-    }
+    "status": "INFEASIBLE"
   }
 }
