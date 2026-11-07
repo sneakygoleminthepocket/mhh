@@ -277,6 +277,11 @@ def solver(
     num_search_workers: int = 8,        # Số luồng CPU song song (Task 2.8)
     fixed_role: Optional[Set[Tuple[str, str]]] = None, # Phân công vai trò cố định (Thư ký/Trưởng HĐ)
     fixed_role_overlaps: Optional[List[Tuple[str, str]]] = None,
+    dfa: Optional[dict] = None,
+    fixed_sessions: Optional[dict] = None,
+    dfa_days: Optional[list] = None,
+    random_seed: Optional[int] = None,
+    assignment_hint: Optional[set] = None,
 ) -> Tuple[Optional[pd.DataFrame], Optional[Dict[str, Any]], str]:
 
     # Filtering shifts có C_j == 0 (chỉ có Thư ký/Trưởng HĐ)
@@ -302,6 +307,8 @@ def solver(
     for i in invigilator_list:
         for j in active_shifts:
             x[i, j] = model.NewBoolVar(f"x_{i}_{j}")
+            if assignment_hint is not None:
+                model.AddHint(x[i, j], int((i, j) in assignment_hint))
     #Ex: x = {
     #     ("CB01", "20260518_5"): 1,
     #     ("CB02", "20260519_3"): 0,
@@ -344,6 +351,15 @@ def solver(
             for i in invigilator_list:
                 model.Add(x[i, s1] + x[i, s2] <= 1)
 
+
+    # Task 3.3: optional temporal constraints, added BEFORE solving M2.
+    daily_variables = None
+    if dfa is not None:
+        from m3_automata.dfa_to_ilp import add_schedule_constraints
+        daily_variables = add_schedule_constraints(
+            model, x, invigilator_list, active_shifts, dfa,
+            fixed_role, fixed_sessions, dfa_days,
+        )
 
     # 3. THIẾT LẬP HÀM OBJECTIVE MIN Z (Task 2.3)
     # min Z = scale_fairness * t + scale_w1 * P_loc + scale_w2 * P_fatigue + scale_w3 * P_late
@@ -394,6 +410,7 @@ def solver(
         time_limit_sec=time_limit_sec,
         relative_gap_limit=relative_gap_limit,
         num_search_workers=num_search_workers,
+        random_seed=random_seed,
     )
     status = solver.Solve(model)
     status_name = solver.StatusName(status)
@@ -422,6 +439,7 @@ def solver(
 
         solve_info: Dict[str, Any] = {
             "status": status_name,
+            "best_objective_bound": solver.BestObjectiveBound() / SCALE,
             "achieved_max_load": achieved_max_load,
             "objective_value": round(solver_obj_val, 4),
             "penalties": {
@@ -433,6 +451,24 @@ def solver(
         }
 
         assigned_df = pd.DataFrame(assigned_records)
+        if daily_variables is not None:
+            from m3_automata.dfa_to_ilp import (
+                VALUE_SYMBOL, calendar_days, encode_assignments,
+            )
+            from m3_automata.product_dfa import dfa_accepts
+            words = {
+                person: "".join(VALUE_SYMBOL[solver.Value(v)] for v in variables)
+                for person, variables in daily_variables.items()
+            }
+            pairs = {(r["Invigilator ID"], r["Session ID"]) for r in assigned_records}
+            expected = encode_assignments(
+                pairs, invigilator_list, active_shifts, fixed_role or set(),
+                fixed_sessions or {}, dfa_days if dfa_days is not None else calendar_days(),
+            )
+            dfa_valid = words == expected and all(dfa_accepts(dfa, w) for w in words.values())
+            solve_info["dfa"] = {"valid": dfa_valid, "schedules": words}
+            if not dfa_valid:
+                return None, solve_info, "INVALID"
         verification = verify_solution(
             assigned_df=assigned_df,
             invigilator_list=invigilator_list,

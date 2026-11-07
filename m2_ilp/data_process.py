@@ -53,7 +53,7 @@ def fill(row: pd.Series) -> pd.Series:
     
     return row
 
-def data_preprocess():
+def data_preprocess(output_path='data/processed_data.csv'):
     data = pd.read_csv('data/Dataset_Anonymized_Invigilator_Assignment_Problem.csv')
 
     data = data.drop(columns=['Ca thi'])
@@ -97,8 +97,8 @@ def data_preprocess():
     )
     data.loc[missing_campus_or_dow] = data.loc[missing_campus_or_dow].apply(fill, axis=1)
     
-    data.to_csv('data/processed_data.csv', index=False)
-    return "data/processed_data.csv"
+    data.to_csv(output_path, index=False)
+    return str(output_path)
 
 if __name__ == '__main__':
     print(f'Preprocessed data saved to {data_preprocess()}')
