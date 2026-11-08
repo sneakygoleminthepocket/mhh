@@ -38,6 +38,24 @@ def main():
     if a.stage in ("all", "m3"):
         from m3_automata.compare_m2 import main as m3_compare
         m3_compare(a.seed, a.dfa, a.time_limit)
+
+        #the bounded balance DFA
+        from m3_automata.bounded_balance_dfa import (
+            build_bounded_balance_dfa,
+            accepts,
+        )
+
+        c = 2
+        balance_dfa = build_bounded_balance_dfa(c)
+
+        print("\n=== 3.4A: Bounded Balance DFA ===")
+        print(f"Bound: c = {c}")
+        print(f"Number of states: {len(balance_dfa['states'])}")
+
+        for schedule in ["MMAA", "MMMAAA"]:
+            result = "ACCEPT" if accepts(balance_dfa, schedule) else "REJECT"
+            print(f"{schedule}: {result}")
+
     if a.stage in ("all", "m4"):
         pass  # TODO: m4_dynamics-> recurrence, equilibrium, stability, plots
     if a.stage in ("all", "m5"):
