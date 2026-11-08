@@ -60,3 +60,13 @@
     - 2550060 Nguyễn Ngọc Minh Hoàng: product minimization; pre-/post-minimization state counts and Myhill–Nerode justification.
     - 2550059 Nguyễn Minh Hoàng: product of 3 DFAs.
     - 2550229 Lê Huỳnh Thuận: DFA temporal rule 1 and test cases.
+
+
+## week-09 (02 - 08 Nov)
+- Progress: test script for DFA 2 and 3; show bounded M/A count difference is regular; construct counter DFA with states −c…c and trap; proved exact #M = #A is non-regular by intersecting with M*A* and using the pumping lemma; stated the ILP implication; encoded minimized DFA acceptance in ILP, integrated with M2, re-solved, and compare.
+- Per member:
+    - 2550010 Lê Xuân Hoàng Bách: test script for DFA 2, 3; pull requests review.
+    - 2550060 Nguyễn Ngọc Minh Hoàng: PRs reviewed.
+    - 2550059 Nguyễn Minh Hoàng: audit PRs.
+    - 2550229 Lê Huỳnh Thuận: bounded M/A count proof; non regular #M = #A proof and ILP implication.
+    - 2550250 Trần Đức Vinh: encoded minimized DFA acceptance in ILP; integrate with M2, re-solve and comparison.
