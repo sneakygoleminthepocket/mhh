@@ -46,3 +46,30 @@
 | 2550059 Nguyễn Minh Hoàng      | 100%           | <img src="https://i.postimg.cc/g2KxZzyN/hoang.jpg" width="100">      |
 | 2550229 Lê Huỳnh Thuận         | 100%           | <img src="https://i.postimg.cc/QMpWSgry/thuan.jpg" width="100">      |
 | 2550250 Trần Đức Vinh          | 100%           | <img src="https://i.postimg.cc/FFqsdfMh/vinh.jpg" width="100">       |
+
+
+
+## Module 3
+| Requirement                   | Primary owner (StudentID) | Reviewers                                   |
+|-------------------------------|---------------------------|---------------------------------------------|
+| 3.1 Encode schedule as string | 2550060                   | 2550059                                     |
+| 3.1 DFA rule 1                | 2550229                   | 2550010                                     |
+| 3.1 DFA rule 2                | 2550010                   | 2550059       <br/>2550229                  |
+| 3.1 DFA rule 3                | 2550010                   | 2550059	                 <br/>2550229       |
+| 3.2 Product DFA               | 2550059                   | 2550060     <br/> 2550010     <br/> 2550229 |
+| 3.2 Minimization              | 2550060                   | 2550059  <br/>2550010   <br/> 2550250       |
+| 3.3 DFA to ILP                | 2550250                   | 2550060	   <br/>2550059                     |
+| 3.4 Bounded balance           | 2550229                   | 2550010                                     |
+| 3.4 Non-regular proof         | 2550229                   | 2550010                                     |
+
+
+
+
+
+| Member (StudentID Name)        | Contribution % | Signature                                                            |
+|--------------------------------|----------------|----------------------------------------------------------------------|
+| 2550010 Lê Xuân Hoàng Bách     | 100%           | <img src="https://i.postimg.cc/bJyHtV2Q/kanade.jpg" width="100">     |
+| 2550060 Nguyễn Ngọc Minh Hoàng | 100%           | <img src="https://i.postimg.cc/QNWVqkkQ/minh-hoang.jpg" width="100"> |
+| 2550059 Nguyễn Minh Hoàng      | 100%           | <img src="https://i.postimg.cc/g2KxZzyN/hoang.jpg" width="100">      |
+| 2550229 Lê Huỳnh Thuận         | 100%           | <img src="https://i.postimg.cc/QMpWSgry/thuan.jpg" width="100">      |
+| 2550250 Trần Đức Vinh          | 100%           | <img src="https://i.postimg.cc/FFqsdfMh/vinh.jpg" width="100">       |
