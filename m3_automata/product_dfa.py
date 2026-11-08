@@ -26,6 +26,11 @@ def validate_dfa(
         raise ValueError(f"[{name}] Alphabet mismatch {EXPECTED_ALPHABET}: {dfa['alphabet']}")
 
     states_set = set(dfa["states"])
+
+    #check tính duy nhất của data
+    if len(dfa["states"]) != len(states_set):
+        raise ValueError(f"[{name}] Duplicate state names found in 'states'.")
+    
     if dfa["start"] not in states_set:
         raise ValueError(f"[{name}] Start state '{dfa['start']}' not in states.")
 
@@ -34,6 +39,10 @@ def validate_dfa(
 
     # Check completeness: mọi trạng thái phải có đủ transition cho cả 4 ký hiệu {M, A, N, -}
     transitions = dfa["transitions"]
+    #check tính khớp 2 chiều giữa transitions và states
+    if set(transitions.keys()) != states_set:
+        raise ValueError(f"[{name}] States in 'transitions' do not match 'states'.")
+    
     for s in dfa["states"]:
         if s not in transitions:
             raise ValueError(f"[{name}] Missing transitions for state '{s}'.")
@@ -181,6 +190,18 @@ def verify_product_equivalence(
         for comb in itertools.product(EXPECTED_ALPHABET, repeat=length):
             test_strings.add("".join(comb))
 
+     # 2. Bổ sung các chuỗi biên từ các file test cases của từng quy tắc
+    for test_file in ["m3_automata/dfa1_test_cases.json", "m3_automata/dfa2_test_cases.json", "m3_automata/dfa3_test_cases.json"]:
+        file_path = Path(test_file)
+        if file_path.exists():
+            try:
+                cases_data = json.loads(file_path.read_text(encoding="utf-8")).get("cases", [])
+                for c in cases_data:
+                    if "string" in c:
+                        test_strings.add(c["string"])
+            except Exception:
+                pass
+
     # 2.Sinh 2000 chuỗi ngẫu nhiên độ dài 27 ngày (May 18 - June 13, 2026)
     for _ in range(2000):
         test_strings.add("".join(random_generator.choices(EXPECTED_ALPHABET, k=27)))
@@ -188,6 +209,8 @@ def verify_product_equivalence(
     # 3.Đọc và kiểm tra trên tập chuỗi thực tế 27 ngày từ Task 3.1A (nếu đã có file)
     real_checked = 0
     real_accepted = 0
+    schedules_file = Path(schedules_path) if schedules_path else None
+
     if schedules_path and Path(schedules_path).exists():
         with open(schedules_path, "r", encoding="utf-8") as file:
             data_3_1a = json.load(file)
@@ -217,6 +240,13 @@ def verify_product_equivalence(
             accepted_count += 1
         if prod_acc != indiv_acc:
             mismatches.append(word)
+
+    #Count real qualified schedules from test result
+    if schedules_file and schedules_file.exists() and isinstance(schedules_map, dict):
+        real_accepted = sum(
+            1 for s in schedules_map.values()
+            if isinstance(s, str) and dfa_accepts(product_dfa, s, prod_accepting_set)
+        )
 
     return {
         "valid": len(mismatches) == 0,
