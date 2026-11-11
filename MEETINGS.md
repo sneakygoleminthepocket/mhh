@@ -94,3 +94,15 @@
     - Lê Huỳnh Thuận: show bounded M/A count difference is regular; construct counter DFA with states −c…c and trap; Prove exact #M = #A is non-regular by intersecting with M*A* and using the pumping lemma; state the ILP implication.
     - Nguyễn Minh Hoàng: review code, pull requests.
     - Trần Đức Vinh: encode minimized DFA acceptance in ILP (or automaton constraint); integrate with M2, re-solve, and compare.
+
+
+## 2026-11-11 (week-10)
+- Attendance: All present.
+- Decisions: Chose direction B for dynamical system.
+- Task split for the coming week (who does what across all four modules):
+
+    - Lê Xuân Hoàng Bách: define the state and recurrence; parameter calibration; solve p* = f(p*) analytically and interpret the equilibrium for the chosen model.
+    - Nguyễn Ngọc Minh Hoàng: classify equilibrium stability mathematically and test perturbations where appropriate.
+    - Lê Huỳnh Thuận: iterate recurrence in Python; plot trajectories and numerically verify the fixed point.
+    - Nguyễn Minh Hoàng: relate long-run behavior to workload fairness; compute spread/other justified metrics and prepare plots.
+    - Trần Đức Vinh: prepare time-indexed workload/availability inputs from real data; justify any simulation or tiling.
