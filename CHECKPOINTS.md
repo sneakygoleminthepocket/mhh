@@ -70,3 +70,10 @@
     - 2550059 Nguyễn Minh Hoàng: audit PRs.
     - 2550229 Lê Huỳnh Thuận: bounded M/A count proof; non regular #M = #A proof and ILP implication.
     - 2550250 Trần Đức Vinh: encoded minimized DFA acceptance in ILP; integrate with M2, re-solve and comparison.
+
+
+## week-10 (09-15 Nov)
+- Progress: prepared data inputs for recurrence; recurrence equation and parameters calibration.
+- Per member:
+    - 2550010 Lê Xuân Hoàng Bách: recurrence and parameter calibration.
+    - 2550250 Trần Đức Vinh: prepared, extracted data inputs from schedule dataset for recurrence and simulation.
