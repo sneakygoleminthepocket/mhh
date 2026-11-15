@@ -57,7 +57,10 @@ def main():
             print(f"{schedule}: {result}")
 
     if a.stage in ("all", "m4"):
-        pass  # TODO: m4_dynamics-> recurrence, equilibrium, stability, plots
+        from m4_dynamics.prepare_data import main as m4_prepare_data
+
+        m4_prepare_data()
+        # TODO: M4 recurrence, equilibrium, stability, and plots.
     if a.stage in ("all", "m5"):
         pass  # TODO: (optional) precompute artifacts the Streamlit app loads
     print(f"[run_all] seed={a.seed} stage={a.stage}: fill in each stage.")
