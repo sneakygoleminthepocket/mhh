@@ -58,8 +58,12 @@ def main():
 
     if a.stage in ("all", "m4"):
         from m4_dynamics.prepare_data import main as m4_prepare_data
+        from m4_dynamics.recurrence import main as m4_recurrence
 
         m4_prepare_data()
+
+        m4_recurrence()
+
         # TODO: M4 recurrence, equilibrium, stability, and plots.
     if a.stage in ("all", "m5"):
         pass  # TODO: (optional) precompute artifacts the Streamlit app loads
