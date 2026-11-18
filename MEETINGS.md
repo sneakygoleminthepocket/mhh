@@ -106,3 +106,15 @@
     - Lê Huỳnh Thuận: iterate recurrence in Python; plot trajectories and numerically verify the fixed point.
     - Nguyễn Minh Hoàng: relate long-run behavior to workload fairness; compute spread/other justified metrics and prepare plots.
     - Trần Đức Vinh: prepare time-indexed workload/availability inputs from real data; justify any simulation or tiling.
+
+
+## 2026-11-18 (week-11)
+- Attendance: All present.
+- Decisions: continue working on the fixed point, simulation and justification.
+- Task split for the coming week (who does what across all four modules):
+
+    - Lê Xuân Hoàng Bách: solve p* = f(p*) analytically and interpret the equilibrium for the chosen model.
+    - Nguyễn Ngọc Minh Hoàng: classify equilibrium stability mathematically and test perturbations where appropriate.
+    - Lê Huỳnh Thuận: iterate recurrence in Python; plot trajectories and numerically verify the fixed point.
+    - Nguyễn Minh Hoàng: relate long-run behavior to workload fairness; compute spread/other justified metrics and prepare plots.
+    - Trần Đức Vinh: support with simulation if needed, review pull requests.
