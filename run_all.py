@@ -59,10 +59,15 @@ def main():
     if a.stage in ("all", "m4"):
         from m4_dynamics.prepare_data import main as m4_prepare_data
         from m4_dynamics.recurrence import main as m4_recurrence
+        from m4_dynamics.fixed_point import main as m4_fixed_point
+
 
         m4_prepare_data()
 
         m4_recurrence()
+
+
+        m4_fixed_point()
 
         # TODO: M4 recurrence, equilibrium, stability, and plots.
     if a.stage in ("all", "m5"):
