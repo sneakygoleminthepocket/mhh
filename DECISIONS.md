@@ -266,3 +266,73 @@ Any transition outside the bound goes to a rejecting trap state. The final
 the bound; different symbol orders can have equal totals but different
 intermediate differences. Exact `#M = #A` over arbitrary-length strings is a
 separate non-regular condition, as described in the assignment brief.
+
+
+## Module 4 Modeling Decisions
+
+### 4.1. Selection of Direction B: Vector Fatigue and Fairness
+
+We selected Direction B to model fatigue across the entire invigilator team and examine how evenly it is distributed. Each invigilator has an individual fatigue value that changes according to their assignments and rest days. By analyzing the spread of these values, measured using the maximum–minimum difference or variance, we can evaluate workload fairness over time. Under equal workload and recovery conditions, all invigilators share a common equilibrium, providing a reference for evaluating long-term workload distribution. The model also allows a fatigue threshold to be incorporated as a soft constraint in the scheduling process, connecting the dynamical analysis with the assignment problem.
+
+### 4.2. Choice of Assignment Contribution Coefficient ($b$)
+
+We set $b = 1.0$ so that each assignment contributes one fatigue unit before accounting for retained fatigue and recovery. This provides a simple and interpretable reference scale in which workload is directly represented by the number of assignments. It also allows the modeled equilibrium to be expressed conveniently in relation to the observed average weekly workload. The coefficient is a modeling choice that defines the scale of assignment-related fatigue, rather than a value directly measured from the dataset.
+
+### 4.3. Choice of Recovery Coefficient ($r$)
+
+We set $r = 0.40$ to represent partial recovery from rest days. Under this assumption, each rest day reduces the modeled fatigue input by 0.40 units, allowing recovery to offset part of the workload contribution without assuming that one rest day completely cancels the effect of an assignment. This provides a simple representation of gradual fatigue recovery within the recurrence. Since the dataset does not contain direct measurements of fatigue or recovery, the value is treated as a modeling assumption rather than an experimentally estimated recovery rate. Its suitability is checked through the resulting parameter calibration, which must produce a valid retention coefficient satisfying $0 < a < 1$.
+
+### 4.4. Selection of the Target Equilibrium
+
+We set the target equilibrium to the observed average weekly workload:
+
+$$
+F^* = \bar{\ell}
+$$
+
+The dataset provides assignment and rest-day records but does not contain direct measurements of individual fatigue, so the actual long-term fatigue level cannot be determined empirically. We therefore use the average weekly workload as a data-based reference for the fatigue scale. Under repeated average workload and recovery conditions, the modeled fatigue level is expected to balance at this reference value. This choice also provides a consistent basis for calibrating the retention coefficient using the baseline workload and rest-day averages.
+
+### 4.5. Calibration of the Retention Coefficient ($a$)
+
+With the target equilibrium defined as $F^* = \bar{\ell}$, the equilibrium condition is:
+
+$$
+F^* = aF^* + b\bar{\ell} - r\bar{\rho}
+$$
+
+Rearranging gives:
+
+$$
+a = 1 - \frac{b\bar{\ell} - r\bar{\rho}}{F^*}
+$$
+
+Using the average values calculated from the original baseline dataset:
+
+- Average weekly workload: $\bar{\ell} = 2.731100964$
+- Average weekly rest: $\bar{\rho} = 5.323693557$
+
+Together with the selected coefficients $b = 1.0$ and $r = 0.40$, the calibrated retention coefficient is:
+
+$$
+a = 1 - \frac{1.0(2.731100964) - 0.40(5.323693557)}{2.731100964}
+$$
+
+$$
+\boxed{a = 0.7797139142}
+$$
+
+The resulting value satisfies $0 < a < 1$, meaning that the model retains part of the previous period's fatigue while allowing its value to be adjusted by subsequent workload and recovery inputs.
+
+The parameters therefore have different origins: $b$ and $r$ are modeling choices, the target equilibrium is defined using the observed average workload, and $a$ is calculated from the calibration condition using the baseline data. These values are model parameters and should not be interpreted as direct physiological measurements of fatigue or recovery.
+
+### 4.6. Equal Input Assumption for the Common Equilibrium
+
+We derive the common equilibrium under the assumption that all invigilators receive equal average weekly workload and rest days:
+
+$$
+\ell_{i,n} = \bar{\ell},
+\qquad
+\rho_{i,n} = \bar{\rho}
+$$
+
+This provides an idealized reference scenario in which differences in fatigue inputs are removed, allowing the common equilibrium to be examined. The assumption is used for the theoretical fixed-point derivation rather than as a claim that the actual schedule distributes assignments and rest days equally. Individual equilibrium levels are considered separately when workload and recovery inputs differ.
