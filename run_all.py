@@ -13,13 +13,6 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent))
 
-# Import hàm chạy M1 từ sat_check.py
-
-
-from m1_logic.sat_check import main as m1_main
-from m2_ilp.solver import main as m2_solver
-from m2_ilp.performance_analysis import main as m2_analysis
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -31,8 +24,11 @@ def main():
     a = ap.parse_args()
 
     if a.stage in ("all", "m1"):
+        from m1_logic.sat_check import main as m1_main
         m1_main(a.seed)
     if a.stage in ("all", "m2"):
+        from m2_ilp.solver import main as m2_solver
+        from m2_ilp.performance_analysis import main as m2_analysis
         m2_solver(a.seed)
         m2_analysis()
     if a.stage in ("all", "m3"):
@@ -60,16 +56,12 @@ def main():
         from m4_dynamics.prepare_data import main as m4_prepare_data
         from m4_dynamics.recurrence import main as m4_recurrence
         from m4_dynamics.fixed_point import main as m4_fixed_point
-
+        from m4_dynamics.simulation import main as m4_simulation
 
         m4_prepare_data()
-
         m4_recurrence()
-
-
         m4_fixed_point()
-
-        # TODO: M4 recurrence, equilibrium, stability, and plots.
+        m4_simulation()
     if a.stage in ("all", "m5"):
         pass  # TODO: (optional) precompute artifacts the Streamlit app loads
     print(f"[run_all] seed={a.seed} stage={a.stage}: fill in each stage.")
