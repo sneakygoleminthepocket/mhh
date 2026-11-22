@@ -77,3 +77,12 @@
 - Per member:
     - 2550010 Lê Xuân Hoàng Bách: recurrence and parameter calibration.
     - 2550250 Trần Đức Vinh: prepared, extracted data inputs from schedule dataset for recurrence and simulation.
+
+
+## week-11 (16-22 Nov)
+- Progress: fixed point derivation and interpretation; building blocks for stability and fairness analysis; simulated and numerically verified the equilibrium.
+- Per member:
+    - 2550010 Lê Xuân Hoàng Bách: derived fixed point and equilibrium interpretation.
+    - 2550060 Nguyễn Ngọc Minh Hoàng: demo for stability analysis.
+    - 2550059 Nguyễn Minh Hoàng: prototype for fairness metrics evaluation.
+    - 2550229 Lê Huỳnh Thuận: recurrence simulation and numerical verification of fixed point.
