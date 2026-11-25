@@ -118,3 +118,15 @@
     - Lê Huỳnh Thuận: iterate recurrence in Python; plot trajectories and numerically verify the fixed point.
     - Nguyễn Minh Hoàng: relate long-run behavior to workload fairness; compute spread/other justified metrics and prepare plots.
     - Trần Đức Vinh: support with simulation if needed, review pull requests.
+
+
+## 2026-11-25 (week-12)
+- Attendance: All present.
+- Decisions: classify fixed point stability; relate to fairness and finishing up the module.
+- Task split for the coming week (who does what across all four modules):
+
+    - Lê Xuân Hoàng Bách: review module work and pull requests.
+    - Nguyễn Ngọc Minh Hoàng: classify equilibrium stability mathematically and test perturbations where appropriate.
+    - Lê Huỳnh Thuận: review and merge pull requests.
+    - Nguyễn Minh Hoàng: relate long-run behavior to workload fairness; compute spread/other justified metrics and prepare plots.
+    - Trần Đức Vinh: review codebase and deliverables.
