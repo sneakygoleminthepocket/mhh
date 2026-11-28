@@ -1,0 +1,136 @@
+{
+  "unit": "Equivalent Shifts (b = 1.0 shift unit)",
+  "recurrence_convention": {
+    "clamp_non_negative": false,
+    "state_space": "R^N (linear M4-B/C/D)",
+    "gini_and_jains_projection": "F_i^+ = max(0, F_i) applied inside compute_gini and compute_jains_index",
+    "raw_4period_theoretical_cycle_mean": 2.633562,
+    "tiling_note": "Weekly-equivalent constant inputs converge monotonically to F*; 4-period raw tiling (P1=7, P2=7, P3=7, P4=6 => 27 days) oscillates periodically around (27/28)*F* because P4 has 6 days instead of 7."
+  },
+  "calibrated_parameters": {
+    "a": 0.779714,
+    "b": 1.0,
+    "r": 0.4,
+    "l_bar": 2.731101,
+    "rho_bar": 5.323694,
+    "net_weekly_input": 0.601624,
+    "f_star_equilibrium": 2.731101,
+    "source": "D:\\Mathematical Modelling\\CO2011-261-CC-2550010\\m4_dynamics\\calibrated_parameters.json",
+    "verified_against_m4c_fixed_point": true
+  },
+  "scope_audit": {
+    "baseline_total_assignments": 769,
+    "optimized_raw_assignments": 716,
+    "fixed_roles_merged": true,
+    "fixed_roles_added": 53,
+    "fixed_role_overlap_conflicts": 0,
+    "optimized_total_assignments": 769,
+    "total_assignments_match": true,
+    "invigilator_count": 73,
+    "schedule_source": "D:\\Mathematical Modelling\\CO2011-261-CC-2550010\\m2_ilp\\schedule.csv"
+  },
+  "soft_constraint_threshold": {
+    "multiplier": 1.25,
+    "threshold_value": 3.4139
+  },
+  "theoretical_equilibrium_fairness": {
+    "raw_linear_mean_baseline": 2.731101,
+    "raw_linear_mean_optimized": 2.989056,
+    "baseline": {
+      "mean_fatigue": 2.7311,
+      "max_fatigue": 13.4169,
+      "min_fatigue": -7.7677,
+      "spread_max_min": 21.1846,
+      "std_fatigue": 3.1234,
+      "var_fatigue": 9.7556,
+      "iqr_fatigue": 4.0015,
+      "l1_mad_fatigue": 2.3287,
+      "gini_coefficient": 0.4319,
+      "jains_fairness_index": 0.6108,
+      "threshold_excess_penalty": 59.4038,
+      "threshold_violators_count": 37
+    },
+    "optimized": {
+      "mean_fatigue": 2.9891,
+      "max_fatigue": 10.8277,
+      "min_fatigue": -8.2384,
+      "spread_max_min": 19.0661,
+      "std_fatigue": 2.7185,
+      "var_fatigue": 7.3905,
+      "iqr_fatigue": 1.6477,
+      "l1_mad_fatigue": 1.5873,
+      "gini_coefficient": 0.3162,
+      "jains_fairness_index": 0.7065,
+      "threshold_excess_penalty": 48.1186,
+      "threshold_violators_count": 21
+    },
+    "improvement": {
+      "max_fatigue_reduction_pct": 19.3,
+      "spread_max_min_reduction_pct": 10.0,
+      "std_reduction_pct": 12.96,
+      "variance_reduction_pct": 24.24,
+      "gini_reduction_pct": 26.79,
+      "jains_index_gain": 0.0957,
+      "threshold_penalty_reduction_pct": 19.0
+    }
+  },
+  "equal_load_convergence_verification": {
+    "num_steps": 100,
+    "atol": 1e-09,
+    "initial_spread": 21.184573,
+    "final_spread": 3.3078695338417674e-10,
+    "theoretical_final_spread": 3.307867858934939e-10,
+    "initial_variance": 9.755561,
+    "final_variance": 2.378534396165219e-21,
+    "theoretical_final_variance": 2.3785327363646666e-21,
+    "one_step_residual": 0.0,
+    "max_abs_error_to_f_star": 1.6685364201407538e-10,
+    "geometric_decay_verified": true,
+    "converged_to_f_star": true
+  },
+  "simulated_long_run_summary": {
+    "num_cycles": 5,
+    "step_T": 20,
+    "last_cycle_mean_fatigue_baseline": 2.578,
+    "last_cycle_mean_fatigue_optimized": 2.8235,
+    "last_cycle_mean_spread_baseline": 20.6521,
+    "last_cycle_mean_spread_optimized": 18.753,
+    "last_cycle_spread_reduction_pct": 9.2,
+    "last_cycle_mean_std_baseline": 3.2565,
+    "last_cycle_mean_std_optimized": 2.8533,
+    "last_cycle_std_reduction_pct": 12.38,
+    "cumulative_threshold_excess_penalty_baseline": 1106.7208,
+    "cumulative_threshold_excess_penalty_optimized": 1108.0681,
+    "cumulative_threshold_penalty_reduction_pct": -0.12,
+    "cumulative_threshold_violator_steps_baseline": 452,
+    "cumulative_threshold_violator_steps_optimized": 523,
+    "step_T_baseline": {
+      "mean_fatigue": 5.301,
+      "max_fatigue": 21.2828,
+      "min_fatigue": -6.241,
+      "spread_max_min": 27.5238,
+      "std_fatigue": 3.926,
+      "var_fatigue": 15.4135,
+      "iqr_fatigue": 4.411,
+      "l1_mad_fatigue": 2.8835,
+      "gini_coefficient": 0.3406,
+      "jains_fairness_index": 0.7114,
+      "threshold_excess_penalty": 189.003,
+      "threshold_violators_count": 54
+    },
+    "step_T_optimized": {
+      "mean_fatigue": 5.615,
+      "max_fatigue": 13.9678,
+      "min_fatigue": -6.8394,
+      "spread_max_min": 20.8072,
+      "std_fatigue": 3.0089,
+      "var_fatigue": 9.0537,
+      "iqr_fatigue": 1.8418,
+      "l1_mad_fatigue": 1.8435,
+      "gini_coefficient": 0.2128,
+      "jains_fairness_index": 0.8558,
+      "threshold_excess_penalty": 182.0807,
+      "threshold_violators_count": 69
+    }
+  }
+}
