@@ -1,5 +1,6 @@
 """Numerical regression tests for M4-D, including the course brief's toy case."""
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -15,6 +16,25 @@ TOY = dict(a=0.8, b=2.0, r=0.0, average_weekly_workload=1.0, average_weekly_rest
 
 
 class SimulationTests(unittest.TestCase):
+    def test_grader_fields_from_upstream_classification_and_trajectories(self):
+        checks = {name: sim.verify_equal_inputs([start], TOY, 1)
+                  for name, start in (("Zero", 0), ("Observed endpoint", 30))}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "stability_results.json"
+            for label, expected in [("Asymptotically Stable (Attracting)", True),
+                                    ("Unstable (Repelling)", False),
+                                    ("Marginally Stable (Non-hyperbolic)", False)]:
+                stability = dict(classification=label, equilibrium=10, multiplier=TOY["a"])
+                path.write_text(json.dumps({"stability": stability}))
+                fields = sim.grader_fields(checks, TOY, path)
+                self.assertIs(fields["stable"], expected)
+                self.assertAlmostEqual(fields["F_star"], 10)
+                self.assertAlmostEqual(fields["final_error"], 16)
+            stability["multiplier"] = 0.6
+            path.write_text(json.dumps({"stability": stability}))
+            with self.assertRaisesRegex(ValueError, "different calibrations"):
+                sim.grader_fields(checks, TOY, path)
+
     def test_course_example_and_determinism(self):
         first = sim.verify_equal_inputs([0], TOY, 100)
         again = sim.verify_equal_inputs([0], TOY, 100)

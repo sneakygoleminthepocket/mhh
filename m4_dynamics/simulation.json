@@ -1,0 +1,50 @@
+{
+  "F_star": 2.7311009639776764,
+  "stable": true,
+  "final_error": 1.6830270510581613e-10,
+  "coefficients": {
+    "a": 0.7797139141742523,
+    "b": 1.0,
+    "r": 0.4
+  },
+  "equal_weekly_inputs": {
+    "average_weekly_workload": 2.7311009639776764,
+    "average_weekly_rest": 5.3236935565702685
+  },
+  "equilibrium": 2.7311009639776764,
+  "weeks": 100,
+  "absolute_tolerance": 1e-09,
+  "observed_periods": [
+    "P1",
+    "P2",
+    "P3",
+    "P4"
+  ],
+  "observed_fatigue_spread_including_initial": [
+    0.0,
+    4.2,
+    9.87479843953186,
+    11.091599479843953,
+    17.471313394018207
+  ],
+  "observed_workload_spread": [
+    3.0,
+    5.0,
+    8.0,
+    16.0
+  ],
+  "equal_input_checks": {
+    "Zero": {
+      "residual": 0.0,
+      "final_max_error": 4.264411046506211e-11,
+      "final_fatigue_spread": 0.0,
+      "passed": true
+    },
+    "Observed endpoint": {
+      "residual": 0.0,
+      "final_max_error": 1.6830270510581613e-10,
+      "final_fatigue_spread": 2.7280577796773287e-10,
+      "passed": true
+    }
+  }
+}
