@@ -161,6 +161,23 @@ def plot_results(observed, periods, checks, path):
     fig.savefig(path, dpi=150)
 
 
+def grader_fields(checks, parameters, stability_path):
+    """Use M4-E's classification for this calibration and the worst terminal error."""
+    stability = json.loads(stability_path.read_text(encoding="utf-8"))["stability"]
+    star = checks["Zero"].equilibrium
+    if not (np.isclose(stability["equilibrium"], star, rtol=1e-9, atol=1e-12)
+            and np.isclose(stability["multiplier"], parameters["a"], rtol=1e-9, atol=1e-12)):
+        raise ValueError("Stability results and simulation use different calibrations. Rerun M4.")
+    label = stability["classification"]
+    if not isinstance(label, str) or not label.strip():
+        raise ValueError("Missing stability classification. Rerun M4.")
+    return {
+        "F_star": float(star),
+        "stable": label.strip().casefold() == "asymptotically stable (attracting)",
+        "final_error": max(float(check.error[-1]) for check in checks.values()),
+    }
+
+
 def run_simulation(steps=DEFAULT_STEPS, atol=DEFAULT_ATOL, output_dir=DEFAULT_OUTPUT):
     """Run both experiments; return roster, periods, observed trajectory and named checks."""
     parameters = json.loads(fixed_point.PARAMETERS_PATH.read_text(encoding="utf-8"))
@@ -174,8 +191,8 @@ def run_simulation(steps=DEFAULT_STEPS, atol=DEFAULT_ATOL, output_dir=DEFAULT_OU
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    plot_results(observed, periods, checks, output_dir / "trajectories.png")
     report = {
+        **grader_fields(checks, parameters, MODULE_DIR / "stability_results.json"),
         "coefficients": {k: parameters[k] for k in ("a", "b", "r")},
         "equal_weekly_inputs": {k: parameters[k] for k in ("average_weekly_workload", "average_weekly_rest")},
         "equilibrium": checks["Zero"].equilibrium,
@@ -190,7 +207,9 @@ def run_simulation(steps=DEFAULT_STEPS, atol=DEFAULT_ATOL, output_dir=DEFAULT_OU
         },
     }
     summary = json.dumps(report, indent=2, allow_nan=False)
-    (output_dir / "verification.json").write_text(summary + "\n", encoding="utf-8")
+    plot_results(observed, periods, checks, output_dir / "trajectories.png")
+    json_dir = MODULE_DIR if output_dir.resolve() == DEFAULT_OUTPUT else output_dir
+    (json_dir / "simulation.json").write_text(summary + "\n", encoding="utf-8")
     print(summary)
     return roster, periods, observed, checks
 
