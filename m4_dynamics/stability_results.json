@@ -1,0 +1,49 @@
+{
+  "model": {
+    "type": "M4-B linear fatigue recurrence",
+    "recurrence": "F_{n+1} = a*F_n + b*ell_bar - r*rho_bar",
+    "a": 0.7797139141742523,
+    "b": 1.0,
+    "r": 0.4,
+    "ell_bar": 2.7311009639776764,
+    "rho_bar": 5.3236935565702685
+  },
+  "stability": {
+    "equilibrium": 2.7311009639776764,
+    "multiplier": 0.7797139141742523,
+    "abs_multiplier": 0.7797139141742523,
+    "classification": "Asymptotically Stable (Attracting)"
+  },
+  "perturbations": {
+    "cold_start": {
+      "p0": 0.0,
+      "final_value": 2.7311009639350323,
+      "converged": true,
+      "empirical_rate": 0.7797138965012053
+    },
+    "small_below": {
+      "p0": 2.1848807711821414,
+      "final_value": 2.7311009639691473,
+      "converged": true,
+      "empirical_rate": 0.7797140140092834
+    },
+    "small_above": {
+      "p0": 3.2773211567732115,
+      "final_value": 2.7311009639862056,
+      "converged": true,
+      "empirical_rate": 0.7797140140719765
+    },
+    "large_below": {
+      "p0": 0.6827752409944191,
+      "final_value": 2.731100963945693,
+      "converged": true,
+      "empirical_rate": 0.7797139015364609
+    },
+    "large_above": {
+      "p0": 5.462201927955353,
+      "final_value": 2.7311009640203205,
+      "converged": true,
+      "empirical_rate": 0.7797138965012053
+    }
+  }
+}
