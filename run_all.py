@@ -58,12 +58,15 @@ def main():
         from m4_dynamics.fixed_point import main as m4_fixed_point
         from m4_dynamics.simulation import main as m4_simulation
         from m4_dynamics.stability import run_stability_analysis
+        from m4_dynamics.fairness import main as m4_fairness
+
 
         m4_prepare_data()
         m4_recurrence()
         m4_fixed_point()
         run_stability_analysis(make_plots=True)
         m4_simulation()
+        m4_fairness()
 
 
     if a.stage in ("all", "m5"):
