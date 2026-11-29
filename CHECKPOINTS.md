@@ -86,3 +86,12 @@
     - 2550060 Nguyễn Ngọc Minh Hoàng: demo for stability analysis.
     - 2550059 Nguyễn Minh Hoàng: prototype for fairness metrics evaluation.
     - 2550229 Lê Huỳnh Thuận: recurrence simulation and numerical verification of fixed point.
+
+
+## week-12 (23-29 Nov)
+- Progress: tested and verified equilibrium stability; related back to fairness metric evaluation; completed deliverable files and integration into run_all.py pipeline.
+- Per member:
+    - 2550010 Lê Xuân Hoàng Bách: reviewed, checked and merged pull requests.
+    - 2550060 Nguyễn Ngọc Minh Hoàng: stability analysis and verification.
+    - 2550059 Nguyễn Minh Hoàng: fairness metric evaluation.
+    - 2550229 Lê Huỳnh Thuận: simulation deliverable output files and pipeline integration.
