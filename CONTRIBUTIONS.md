@@ -73,3 +73,25 @@
 | 2550059 Nguyễn Minh Hoàng      | 100%           | <img src="https://i.postimg.cc/g2KxZzyN/hoang.jpg" width="100">      |
 | 2550229 Lê Huỳnh Thuận         | 100%           | <img src="https://i.postimg.cc/QMpWSgry/thuan.jpg" width="100">      |
 | 2550250 Trần Đức Vinh          | 100%           | <img src="https://i.postimg.cc/FFqsdfMh/vinh.jpg" width="100">       |
+
+
+
+## Module 4
+| Requirement                              | Primary owner (StudentID) | Reviewers              |
+|------------------------------------------|---------------------------|------------------------|
+| 4.1 Prepare data inputs                  | 2550250                   | 2550010                |
+| 4.2 Recurrence and parameter calibration | 2550010                   | 2550229                |
+| 4.3 Fixed point derivation               | 2550010                   | 2550059  <br/>2550229  |
+| 4.4 Simulation                           | 2550229                   | 2550010  <br/>2550250  |
+| 4.5 Stability verification               | 2550060                   | 2550059                |
+| 4.6 Fairness evaluation                  | 2550059                   | 2550010  <br/> 2550060 |
+
+
+
+| Member (StudentID Name)        | Contribution % | Signature                                                            |
+|--------------------------------|----------------|----------------------------------------------------------------------|
+| 2550010 Lê Xuân Hoàng Bách     | 100%           | <img src="https://i.postimg.cc/bJyHtV2Q/kanade.jpg" width="100">     |
+| 2550060 Nguyễn Ngọc Minh Hoàng | 100%           | <img src="https://i.postimg.cc/QNWVqkkQ/minh-hoang.jpg" width="100"> |
+| 2550059 Nguyễn Minh Hoàng      | 100%           | <img src="https://i.postimg.cc/g2KxZzyN/hoang.jpg" width="100">      |
+| 2550229 Lê Huỳnh Thuận         | 100%           | <img src="https://i.postimg.cc/QMpWSgry/thuan.jpg" width="100">      |
+| 2550250 Trần Đức Vinh          | 100%           | <img src="https://i.postimg.cc/FFqsdfMh/vinh.jpg" width="100">       |
