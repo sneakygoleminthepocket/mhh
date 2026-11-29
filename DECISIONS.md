@@ -336,3 +336,23 @@ $$
 $$
 
 This provides an idealized reference scenario in which differences in fatigue inputs are removed, allowing the common equilibrium to be examined. The assumption is used for the theoretical fixed-point derivation rather than as a claim that the actual schedule distributes assignments and rest days equally. Individual equilibrium levels are considered separately when workload and recovery inputs differ.
+
+### 4.7. M4-F Fairness Evaluation Decisions
+
+#### Fixed parameters and 3-role alignment
+- We keep the parameters $(a = 0.779714,\ b = 1.0,\ r = 0.40)$ fixed from the baseline calibration when evaluating the Module 2 schedule. We do not re-calibrate on the optimized schedule because we want to compare both schedules on the exact same fatigue scale.
+- The baseline `period_inputs.csv` has 769 total assignments across 73 invigilators (including CBCT, Secretary, and Chair), while `m2_ilp/schedule.csv` only contains 716 CBCT assignments. If we compared 716 directly against 769, the optimized schedule would look artificially less tiring just because 53 shifts are missing. So we merge the 53 fixed Secretary and Chair assignments from `data/processed_data.csv` into the M2 schedule so both sides have the same 769 assignments and 73 invigilators.
+
+#### Linear state space ($\mathbb{R}^N$) vs. projection for Gini and Jain's index
+- We keep the linear recurrence $F_{i,n+1} = aF_{i,n} + b\ell_{i,n} - r\rho_{i,n}$ unconstrained on $\mathbb{R}^N$ (without clamping negative values to $0$ after each step) so that M4-F matches M4-B, M4-C, and M4-D.
+- When an invigilator has very few shifts and many rest days (for example in light periods P1 and P2, or `CB009` with 8 shifts and 22 rest days giving $F_i^* = -0.9415$), their modeled fatigue goes negative. We treat negative values as leftover recovery rather than clamping them to zero inside the loop, because clamping at zero throws away recovery credit in light weeks and pushes the simulated mean higher than $F^*$.
+- For `mean`, `min`, `max`, `spread`, `std`, `variance`, and threshold excess, we compute directly on the linear vector in $\mathbb{R}^N$. Only inside `compute_gini` and `compute_jains_index` do we clip values at $0$ ($F_i^+ = \max(0, F_i)$), because Gini and Jain's index are standardly defined only for non-negative values.
+
+#### Weekly-equivalent convergence vs. 4-period raw tiling
+- When every invigilator receives constant weekly average inputs $(\bar{\ell}, \bar{\rho})$, the recurrence converges monotonically to $F^* = 2.731101$, and spread shrinks by $a^n$ (variance by $a^{2n}$) at each week.
+- When we tile the 4 actual periods (`P1=7, P2=7, P3=7, P4=6`, total 27 days) over 5 cycles (20 steps), the schedule does not settle to a flat line because P1–P4 have different workloads and P4 only has 6 days instead of 7. Under the linear recurrence, the 4-step cycle average approaches $\frac{27}{28}F^* \approx 2.633562$ rather than $F^*$. We report both the constant-input check and the 5-cycle tiled replay so neither view is hidden.
+
+#### Soft threshold choice and fairness tradeoff
+- We set the soft fatigue threshold to $F_{\text{thresh}} = 1.25 F^* \approx 3.4139$ equivalent shifts, giving a 25% buffer above the team equilibrium. We use this threshold to count how many invigilators stay under a reasonable workload ceiling rather than treating it as a hard rule.
+- Comparing the individual equilibria $F_i^*$, the Module 2 schedule reduces peak fatigue (`13.4169 -> 10.8277`, `-19.30%`), Gini (`0.4319 -> 0.3162`, `-26.79%`), and violators above the threshold (`37 -> 21`), while raising Jain's index (`0.6108 -> 0.7065`).
+- In the 5-cycle tiled simulation, however, cumulative excess above `3.4139` increases slightly (`1106.72 -> 1108.07`, `+0.12%`). This happens because Module 2 moves shifts from heavily overloaded people to mid-tier people and spreads shifts across more separate days, which slightly lowers average rest days (raising the linear mean from `2.7311` to `2.9891`). As a result, more people in the middle sit slightly above `3.4139` during peak period P4, even though the worst peak fatigue drops sharply (`21.28 -> 13.97`).
